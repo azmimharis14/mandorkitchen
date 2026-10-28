@@ -1,2147 +1,2659 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>PAK MANDOR | Komunitas Mahasiswa & Galeri Kegiatan</title>
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700;900&display=swap" rel="stylesheet">
-    
-    <!-- AOS (Animate On Scroll) & Bootstrap Icons -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <title>PAK MANDOR — Official Scrollytelling Experience</title>
+
+    <!-- Google Fonts: Oswald (Headings/Impact) & Inter (Clean UI/Body) as specified -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap Icons & Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 
     <style>
+        /* ====================================================================
+           DESIGN SYSTEM & VISUAL TOKENS (FROM SPEC SECTION 3)
+           ==================================================================== */
         :root {
-            --primary: #ccff00; /* Neon Lambo Lime */
-            --primary-rgb: 204, 255, 0;
-            --primary-glow: 0 0 25px rgba(204, 255, 0, 0.45);
-            --bg-dark: #050505;
-            --bg-surface: rgba(12, 12, 12, 0.35);
-            --bg-glass: rgba(10, 10, 10, 0.5);
-            --border-color: rgba(255, 255, 255, 0.05);
-            --border-glow: rgba(204, 255, 0, 0.15);
-            --border-active: rgba(204, 255, 0, 0.3);
-            --text-main: #ffffff;
-            --text-muted: #8e8e93;
-            --font-heading: 'Space Grotesk', sans-serif;
-            --font-body: 'Plus Jakarta Sans', sans-serif;
+            --bg-asphalt: #070707;
+            --bg-surface: #0f0f12;
+            --bg-card: rgba(18, 18, 20, 0.65);
+            --bg-card-hover: rgba(28, 28, 32, 0.85);
+            --border-card: rgba(255, 255, 255, 0.08);
+            --border-highlight: rgba(255, 255, 255, 0.22);
+            --accent-crimson: #e11d48;
+            --accent-glow: 0 0 24px rgba(225, 29, 72, 0.45);
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --text-muted: #52525b;
+            --font-heading: 'Oswald', sans-serif;
+            --font-body: 'Inter', -apple-system, sans-serif;
+            --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        /* --- BASE STYLES --- */
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            -webkit-tap-highlight-color: transparent;
         }
 
         html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
+            background-color: var(--bg-asphalt);
+            color: var(--text-primary);
             font-family: var(--font-body);
             overflow-x: hidden;
             width: 100%;
-            background-image: 
-                radial-gradient(circle at 10% 20%, rgba(204, 255, 0, 0.02) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(204, 255, 0, 0.02) 0%, transparent 40%);
-            position: relative;
         }
 
-        /* Interactive spotlight pointer glow effect */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: radial-gradient(circle 300px at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(204, 255, 0, 0.025) 0%, transparent 100%);
-            pointer-events: none;
-            z-index: 999;
-            transition: opacity 0.5s ease;
+        body {
+            background-color: var(--bg-asphalt);
+            overflow-x: hidden;
+            width: 100%;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Lenis smooth scrolling helper */
+        html.lenis, html.lenis body {
+            height: auto;
+        }
+
+        .lenis.lenis-smooth {
+            scroll-behavior: auto !important;
         }
 
         /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #000;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: var(--primary);
-            border-radius: 10px;
-        }
-        ::selection {
-            background: var(--primary);
-            color: #000;
-        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--accent-crimson); border-radius: 999px; }
 
-        /* Reusable Components */
-        .container {
-            width: 100%;
-            max-width: 1140px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        section {
-            padding: 80px 0;
-            position: relative;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 50px;
-        }
-
-        .section-header span {
-            font-family: var(--font-heading);
-            font-size: 0.8rem;
-            color: var(--primary);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            font-weight: 700;
-            display: inline-block;
-            margin-bottom: 8px;
-        }
-
-        .section-header h2 {
-            font-family: var(--font-heading);
-            font-size: 2.5rem;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: -1px;
-        }
-
-        .section-header h2 span {
-            font-size: inherit;
-            color: inherit;
-            letter-spacing: inherit;
-            text-transform: inherit;
-            margin-bottom: 0;
-            background: linear-gradient(120deg, #fff 40%, var(--primary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .btn-premium {
-            font-family: var(--font-heading);
-            font-weight: 700;
-            text-transform: uppercase;
-            font-size: 0.85rem;
-            letter-spacing: 1px;
-            padding: 14px 32px;
-            border-radius: 50px;
-            border: 1px solid var(--primary);
-            background: var(--primary);
-            color: #000;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            box-shadow: 0 8px 20px rgba(204, 255, 0, 0.2);
-        }
-
-        .btn-premium:hover {
-            background: transparent;
-            color: var(--primary);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(204, 255, 0, 0.1);
-        }
-
-        .btn-secondary {
-            background: transparent;
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: none;
-        }
-
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.04);
-            color: #fff;
-            border-color: #fff;
-        }
-
-        .glass-badge {
-            background: rgba(204, 255, 0, 0.03);
-            border: 1px solid var(--border-glow);
-            color: var(--primary);
-            font-family: var(--font-heading);
-            font-weight: 700;
-            font-size: 0.8rem;
-            letter-spacing: 1.5px;
-            padding: 6px 16px;
-            border-radius: 50px;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-bottom: 20px;
-        }
-
-        /* --- FUTURISTIC BOOT LOADER --- */
-        #loading-overlay {
+        /* ====================================================================
+           PRELOADER SCREEN (FROM SPEC SECTION 7)
+           ==================================================================== */
+        #preloader {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: #020202;
+            inset: 0;
             z-index: 99999;
+            background: #000000;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s;
+            gap: 20px;
+            transition: opacity 0.6s var(--ease-cinematic), visibility 0.6s;
         }
 
-        #loading-overlay.hide {
+        #preloader.loaded {
             opacity: 0;
             visibility: hidden;
-        }
-
-        .loader-card {
-            background: rgba(8, 8, 8, 0.9);
-            border: 1px solid var(--border-color);
-            padding: 40px 30px;
-            border-radius: 24px;
-            backdrop-filter: blur(20px);
-            width: 90%;
-            max-width: 400px;
-            text-align: center;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
-        }
-
-        .loader-logo {
-            max-width: 200px;
-            width: 75%;
-            height: auto;
-            margin-bottom: 30px;
-            animation: logoPulse 2.5s infinite ease-in-out;
-        }
-
-        @keyframes logoPulse {
-            0%, 100% { filter: drop-shadow(0 0 5px rgba(204, 255, 0, 0.15)); transform: scale(0.98); }
-            50% { filter: drop-shadow(0 0 15px rgba(204, 255, 0, 0.4)); transform: scale(1.02); }
-        }
-
-        .loader-progress-track {
-            width: 100%;
-            height: 2px;
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 10px;
-            overflow: hidden;
-            margin-bottom: 18px;
-            position: relative;
-        }
-
-        .loader-progress-bar {
-            height: 100%;
-            width: 0%;
-            background: var(--primary);
-            box-shadow: 0 0 8px var(--primary);
-            transition: width 0.1s ease;
-        }
-
-        .loader-console {
-            font-family: var(--font-heading);
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            height: 15px;
-        }
-
-        .loader-console span.accent {
-            color: var(--primary);
-        }
-
-        /* --- FLOATING NAVBAR --- */
-        .navbar-wrapper {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 92%;
-            max-width: 1000px;
-            z-index: 1000;
-        }
-
-        .navbar-custom {
-            background: var(--bg-glass);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--border-color);
-            border-radius: 50px;
-            padding: 10px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            transition: border-color 0.3s;
-        }
-
-        .navbar-custom:hover {
-            border-color: rgba(204, 255, 0, 0.1);
-        }
-
-        .nav-brand {
-            font-family: var(--font-heading);
-            font-weight: 900;
-            font-size: 1.15rem;
-            color: #fff;
-            text-decoration: none;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-
-        .nav-brand span {
-            color: var(--primary);
-        }
-
-        /* Digital Clock Widget */
-        .nav-clock {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid var(--border-color);
-            padding: 5px 12px;
-            border-radius: 30px;
-            font-family: var(--font-heading);
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        .nav-clock i {
-            color: var(--primary);
-        }
-
-        .nav-clock .status-indicator {
-            color: var(--text-muted);
-            font-size: 0.65rem;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            border-left: 1px solid rgba(255,255,255,0.08);
-            padding-left: 8px;
-            margin-left: 2px;
-        }
-
-        .nav-clock .pulse-dot {
-            width: 5px;
-            height: 5px;
-            background-color: var(--primary);
-            border-radius: 50%;
-            display: inline-block;
-            box-shadow: var(--primary-glow);
-            animation: dotGlow 1.5s infinite alternate;
-        }
-
-        @keyframes dotGlow {
-            0% { transform: scale(0.9); opacity: 0.6; }
-            100% { transform: scale(1.3); opacity: 1; }
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 2px;
-        }
-
-        .nav-link {
-            font-family: var(--font-heading);
-            font-weight: 700;
-            font-size: 0.75rem;
-            letter-spacing: 0.5px;
-            color: #fff;
-            text-decoration: none;
-            padding: 6px 12px;
-            border-radius: 30px;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .nav-link:hover {
-            color: var(--primary);
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        .nav-link.active {
-            background: var(--primary);
-            color: #000;
-            box-shadow: var(--primary-glow);
-        }
-
-        .nav-toggle {
-            display: none;
-            background: none;
-            border: none;
-            color: #fff;
-            font-size: 1.3rem;
-            cursor: pointer;
-            transition: color 0.3s;
-        }
-
-        .nav-toggle:hover {
-            color: var(--primary);
-        }
-
-        /* Responsive Nav Menu */
-        @media (max-width: 991px) {
-            .nav-clock {
-                display: none;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .nav-links {
-                position: absolute;
-                top: calc(100% + 10px);
-                left: 0; right: 0;
-                flex-direction: column;
-                background: rgba(5, 5, 5, 0.96);
-                backdrop-filter: blur(20px);
-                border: 1px solid var(--border-color);
-                border-radius: 20px;
-                padding: 15px;
-                gap: 5px;
-                opacity: 0;
-                transform: translateY(-10px);
-                pointer-events: none;
-                transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-                box-shadow: 0 15px 30px rgba(0,0,0,0.8);
-            }
-
-            .nav-links.show {
-                opacity: 1;
-                transform: translateY(0);
-                pointer-events: auto;
-            }
-
-            .nav-toggle {
-                display: block;
-            }
-
-            .nav-link {
-                width: 100%;
-                text-align: center;
-                padding: 10px;
-            }
-        }
-
-        /* --- HERO SECTION --- */
-        #hero {
-            height: 100vh;
-            min-height: 700px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), var(--bg-dark)),
-                        url('https://images.unsplash.com/photo-1635783309228-569d62058682?q=80&w=1920&auto=format&fit=crop');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            text-align: center;
-            padding: 0;
-        }
-
-        .hero-container {
-            margin-top: 40px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            z-index: 2;
-        }
-
-        .hero-title {
-            font-family: var(--font-heading);
-            font-size: 5.5rem;
-            font-weight: 950;
-            text-transform: uppercase;
-            letter-spacing: -2px;
-            line-height: 0.9;
-            margin-bottom: 20px;
-        }
-
-        .hero-title span {
-            color: var(--primary);
-            text-shadow: var(--primary-glow);
-        }
-
-        .hero-subtitle {
-            font-size: 1rem;
-            color: var(--text-muted);
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            font-weight: 600;
-            margin-bottom: 35px;
-            max-width: 600px;
-            line-height: 1.5;
-        }
-
-        .hero-buttons {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 50px;
-        }
-
-        /* Minimalist Stats Row */
-        .stats-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 40px;
-            width: 100%;
-            max-width: 800px;
-        }
-
-        .stat-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .stat-number {
-            font-family: var(--font-heading);
-            font-size: 2rem;
-            color: var(--primary);
-            font-weight: 900;
-        }
-
-        .stat-label {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            font-weight: 700;
-            margin-top: 5px;
-        }
-
-        .stat-sep {
-            color: rgba(255, 255, 255, 0.08);
-            font-size: 1.8rem;
-            font-weight: 300;
-            user-select: none;
-        }
-
-        /* Scroll Down Indicator */
-        .scroll-indicator {
-            position: absolute;
-            bottom: 60px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            color: var(--text-muted);
-            font-size: 0.7rem;
-            letter-spacing: 2px;
-            text-decoration: none;
-            font-weight: 700;
-            transition: color 0.3s;
-        }
-
-        .scroll-indicator:hover {
-            color: var(--primary);
-        }
-
-        .scroll-indicator i {
-            font-size: 1.1rem;
-            animation: bounce 1.8s infinite;
-        }
-
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-            40% { transform: translateY(-6px); }
-            60% { transform: translateY(-3px); }
-        }
-
-        /* Moving Marquee Banner */
-        .marquee-container {
-            position: absolute;
-            bottom: 0;
-            width: 100%;
-            background: var(--primary);
-            color: #000;
-            padding: 10px 0;
-            overflow: hidden;
-            white-space: nowrap;
-            display: flex;
-            align-items: center;
-            font-family: var(--font-heading);
-            font-weight: 900;
-            font-size: 0.95rem;
-            letter-spacing: 2px;
-            box-shadow: 0 -5px 20px rgba(204, 255, 0, 0.1);
-        }
-
-        .marquee-content {
-            display: inline-block;
-            animation: marquee 35s linear infinite;
-        }
-
-        @keyframes marquee {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-
-        @media (max-width: 768px) {
-            .hero-title { font-size: 3.2rem; letter-spacing: -1px; }
-            .hero-subtitle { font-size: 0.85rem; letter-spacing: 2px; }
-            .stats-row { flex-direction: column; gap: 18px; }
-            .stat-sep { display: none; }
-            .hero-buttons { flex-direction: column; width: 100%; max-width: 250px; }
-            .btn-premium { width: 100%; justify-content: center; }
-            section { padding: 60px 0; }
-        }
-
-        /* --- ABOUT & VISION SECTION --- */
-        .about-wrapper {
-            display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: 40px;
-            align-items: center;
-        }
-
-        .about-text h3 {
-            font-family: var(--font-heading);
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 16px;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .about-text h3 i {
-            color: var(--primary);
-        }
-
-        .about-text p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            line-height: 1.6;
-            margin-bottom: 20px;
-        }
-
-        .vision-mission-box {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 30px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .vm-item {
-            margin-bottom: 24px;
-        }
-
-        .vm-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .vm-item h4 {
-            font-family: var(--font-heading);
-            color: var(--primary);
-            font-size: 1rem;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            margin-bottom: 8px;
-            font-weight: 700;
-        }
-
-        .vm-item p {
-            font-size: 0.9rem;
-            color: #ddd;
-            line-height: 1.5;
-        }
-
-        .vm-list {
-            list-style: none;
-            padding-left: 0;
-        }
-
-        .vm-list li {
-            position: relative;
-            padding-left: 18px;
-            margin-bottom: 6px;
-            font-size: 0.85rem;
-            color: #ddd;
-            line-height: 1.4;
-        }
-
-        .vm-list li::before {
-            content: '➔';
-            position: absolute;
-            left: 0;
-            color: var(--primary);
-            font-size: 0.75rem;
-        }
-
-        @media (max-width: 991px) {
-            .about-wrapper { grid-template-columns: 1fr; gap: 30px; }
-        }
-
-        /* --- GALLERY SECTION --- */
-        .gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(12, 1fr);
-            gap: 15px;
-        }
-
-        .gallery-item {
-            position: relative;
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-            background: #0a0a0a;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .gallery-item img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            filter: grayscale(100%);
-            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .gallery-item:hover {
-            border-color: var(--border-active);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-        }
-
-        .gallery-item:hover img {
-            filter: grayscale(0%);
-            transform: scale(1.03);
-        }
-
-        .gallery-overlay {
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            padding: 24px;
-            background: linear-gradient(to top, rgba(0,0,0,0.9) 10%, rgba(0,0,0,0.2) 60%, transparent);
-            opacity: 0;
-            transform: translateY(8px);
-            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
             pointer-events: none;
         }
 
-        .gallery-item:hover .gallery-overlay {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .gallery-overlay span {
+        .loader-brand {
             font-family: var(--font-heading);
-            font-size: 0.7rem;
-            color: var(--primary);
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: 0.15em;
             text-transform: uppercase;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            margin-bottom: 4px;
+            color: #ffffff;
         }
 
-        .gallery-overlay h4 {
+        .loader-brand span {
+            color: var(--accent-crimson);
+            text-shadow: var(--accent-glow);
+        }
+
+        .loader-status {
             font-family: var(--font-heading);
-            font-size: 1.2rem;
+            font-size: 1.05rem;
             font-weight: 700;
-            color: #fff;
-            margin-bottom: 6px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--accent-crimson);
+            animation: pulseText 1.4s ease-in-out infinite alternate;
         }
 
-        .gallery-overlay p {
-            font-size: 0.8rem;
+        @keyframes pulseText {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; text-shadow: var(--accent-glow); }
+        }
+
+        .loader-bar-wrap {
+            width: 240px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .loader-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-crimson);
+            box-shadow: var(--accent-glow);
+            transition: width 0.1s linear;
+        }
+
+        .loader-counter {
+            font-size: 0.78rem;
+            font-weight: 600;
             color: var(--text-muted);
-            line-height: 1.35;
+            letter-spacing: 0.1em;
         }
 
-        .gi-8 { grid-column: span 8; height: 380px; }
-        .gi-4 { grid-column: span 4; height: 380px; }
-        .gi-4-300 { grid-column: span 4; height: 280px; }
-        .gi-3 { grid-column: span 3; height: 220px; }
-        .gi-12 { grid-column: span 12; height: 380px; }
-
-        @media (max-width: 991px) {
-            .gi-8 { grid-column: span 12; height: 300px; }
-            .gi-4 { grid-column: span 12; height: 300px; }
-            .gi-4-300 { grid-column: span 6; height: 240px; }
-            .gi-3 { grid-column: span 6; height: 180px; }
-            .gi-12 { grid-column: span 12; height: 300px; }
+        /* ====================================================================
+           FIXED HUD ELEMENTS (TOP NAV, RIGHT BAR, BOTTOM PROGRESS)
+           ==================================================================== */
+        /* 1. Top Navigation Bar */
+        .hud-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 72px;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            background: linear-gradient(180deg, rgba(7, 7, 7, 0.94) 0%, rgba(7, 7, 7, 0.75) 85%, transparent 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            pointer-events: auto;
         }
 
-        @media (max-width: 768px) {
-            /* Compact Gallery Grid for mobile - 2 columns */
-            .gallery-grid {
-                gap: 8px;
-            }
-            .gi-8, .gi-4, .gi-4-300, .gi-3 {
-                grid-column: span 6;
-                height: 140px;
-                border-radius: 12px;
-            }
-            .gi-12 {
-                grid-column: span 12;
-                height: 180px;
-                border-radius: 12px;
-            }
-            .gallery-item img {
-                filter: grayscale(0%) !important;
-            }
-            .gallery-overlay {
-                opacity: 1 !important;
-                transform: none !important;
-                padding: 10px !important;
-                background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 60%, transparent 100%) !important;
-            }
-            .gallery-overlay span {
-                font-size: 0.55rem !important;
-                margin-bottom: 2px !important;
-                letter-spacing: 0.5px !important;
-            }
-            .gallery-overlay h4 {
-                font-size: 0.75rem !important;
-                margin-bottom: 0 !important;
-                line-height: 1.2 !important;
-            }
-            .gallery-overlay p {
-                display: none !important; /* Hide long description to avoid clutter */
-            }
-
-            /* Compact Cards for mobile */
-            .division-card, .connect-card {
-                padding: 20px 16px !important;
-                border-radius: 14px !important;
-            }
-            .div-icon, .connect-icon {
-                width: 38px !important;
-                height: 38px !important;
-                font-size: 1rem !important;
-                margin-bottom: 12px !important;
-            }
-            .division-card h3, .connect-card h3 {
-                font-size: 1rem !important;
-                margin-bottom: 6px !important;
-            }
-            .division-card p, .connect-card p {
-                font-size: 0.8rem !important;
-                line-height: 1.4 !important;
-            }
+        .hud-brand {
+            font-family: var(--font-heading);
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
         }
 
-        @media (max-width: 480px) {
-            /* Even smaller height on very narrow screens */
-            .gi-8, .gi-4, .gi-4-300, .gi-3 {
-                height: 120px;
-            }
-            .gi-12 {
-                height: 150px;
-            }
+        .hud-brand:hover {
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 26, 64, 0.7), 0 0 20px rgba(255, 26, 64, 0.4);
+            transform: scale(1.02);
         }
 
-        /* --- TEAM / THE CREW SECTION --- */
-        .crew-intro {
-            text-align: center;
-            max-width: 750px;
-            margin: 0 auto 40px;
+        .hud-brand:active {
+            color: #ff1a40;
+            text-shadow: 0 0 4px #ffffff,
+                         0 0 12px #ff1a40,
+                         0 0 25px #ff1a40,
+                         0 0 45px rgba(255, 26, 64, 0.95);
         }
 
-        .crew-intro p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            line-height: 1.6;
+        .hud-nav {
+            display: flex;
+            align-items: center;
+            gap: 28px;
         }
 
-        .divisions-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 20px;
+        /* Nav Link with Sharp, Clear Neon Red Lamp Effect */
+        .hud-nav-link {
+            position: relative;
+            font-family: var(--font-heading);
+            font-size: 0.84rem;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #9292a4;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            transition: color 0.25s ease, text-shadow 0.25s ease;
+            cursor: pointer;
+            user-select: none;
         }
 
-        .division-card {
-            background: rgba(10, 10, 10, 0.3);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 30px 24px;
-            text-align: left;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        .hud-nav-link:hover {
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(255, 42, 75, 0.45);
+        }
+
+        /* ACTIVE LAMP: Clear, crisp text + vivid neon aura (TIDAK BURAM / BLURRY) */
+        .hud-nav-link.active {
+            color: #ff2a4b !important;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-shadow: 0 0 5px rgba(255, 42, 75, 0.8), 0 0 12px rgba(255, 42, 75, 0.45) !important;
+        }
+
+        /* Clean Neon Red Indicator Underbar (Hanya muncul di menu yang aktif) */
+        .hud-nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0px;
+            left: 12%;
+            width: 76%;
+            height: 2px;
+            background: #ff2a4b;
+            box-shadow: 0 0 8px #ff2a4b, 0 0 14px rgba(255, 42, 75, 0.6);
+            border-radius: 999px;
+            opacity: 0;
+            transform: scaleX(0);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+        }
+
+        .hud-nav-link.active::after {
+            opacity: 1;
+            transform: scaleX(1);
+        }
+
+        .btn-join-pack {
+            font-family: var(--font-heading);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--accent-crimson);
+            text-decoration: none;
+            padding: 8px 22px;
+            border-radius: 980px;
+            border: 1px solid rgba(225, 29, 72, 0.6);
+            background: rgba(225, 29, 72, 0.08);
+            transition: all 0.25s var(--ease-cinematic);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .btn-join-pack:hover {
+            background: var(--accent-crimson);
+            color: #ffffff;
+            box-shadow: 0 0 16px rgba(225, 29, 72, 0.7), 0 0 32px rgba(225, 29, 72, 0.45);
+            transform: scale(1.04);
+        }
+
+        .btn-join-pack:active,
+        .btn-join-pack.active {
+            background: #ff1a40 !important;
+            border-color: #ff1a40 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 20px #ff1a40, 0 0 40px rgba(255, 26, 64, 0.8) !important;
+            text-shadow: 0 0 4px #ffffff, 0 0 10px #ff1a40;
+            transform: scale(0.98);
+        }
+
+        /* 2. Right Floating Bar */
+        .hud-right-bar {
+            position: fixed;
+            right: 32px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
+            align-items: center;
+            gap: 22px;
         }
 
-        .division-card:hover {
-            border-color: rgba(204, 255, 0, 0.12);
-            background: rgba(15, 15, 15, 0.4);
-            transform: translateY(-3px);
+        .hud-social-btn {
+            color: var(--text-secondary);
+            font-size: 1.15rem;
+            text-decoration: none;
+            transition: color 0.2s, transform 0.2s;
         }
 
-        .div-icon {
-            width: 45px;
-            height: 45px;
+        .hud-social-btn:hover {
+            color: var(--accent-crimson);
+            transform: scale(1.18);
+        }
+
+        /* Audio Ambient Toggle */
+        .hud-audio-btn {
+            background: rgba(18, 18, 20, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-card);
+            color: var(--text-primary);
+            padding: 10px;
             border-radius: 50%;
-            background: rgba(204, 255, 0, 0.03);
-            border: 1px solid var(--border-glow);
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2rem;
-            color: var(--primary);
-            margin-bottom: 16px;
-            transition: all 0.3s;
+            font-size: 1.15rem;
+            transition: all 0.25s;
         }
 
-        .division-card:hover .div-icon {
-            background: var(--primary);
-            color: #000;
-            box-shadow: var(--primary-glow);
+        .hud-audio-btn.playing {
+            border-color: var(--accent-crimson);
+            color: var(--accent-crimson);
+            box-shadow: var(--accent-glow);
+        }
+
+        /* Scroll To Explore Indicator */
+        .hud-scroll-explore {
+            position: fixed;
+            right: 32px;
+            bottom: 34px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .hud-mouse-pill {
+            width: 18px;
+            height: 28px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: flex;
+            justify-content: center;
+            padding-top: 5px;
+        }
+
+        .hud-mouse-dot {
+            width: 3px;
+            height: 6px;
+            background: var(--accent-crimson);
+            border-radius: 2px;
+            box-shadow: var(--accent-glow);
+            animation: mouseScrollAnim 1.6s ease-in-out infinite;
+        }
+
+        @keyframes mouseScrollAnim {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(11px); opacity: 0; }
+        }
+
+        /* 3. Bottom Progress Bar */
+        #hud-bottom-progress {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            width: 0%;
+            background: var(--accent-crimson);
+            box-shadow: var(--accent-glow);
+            z-index: 9999;
+            transition: width 0.08s linear;
+        }
+
+        /* ====================================================================
+           PINNED SCROLLYTELLING CONTAINER & HTML5 CANVAS
+           ==================================================================== */
+        .scrolly-section {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background: #070707;
+        }
+
+        #webgl-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Vignette gradient overlay for cinematic contrast */
+        .canvas-vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(7, 7, 7, 0.75) 100%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* ====================================================================
+           STORYBOARD OVERLAYS (6 PHASES FROM SPEC SECTION 5)
+           ==================================================================== */
+        .overlay-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 80px;
+        }
+
+        .story-pane {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 80px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.45s var(--ease-cinematic), transform 0.45s var(--ease-cinematic);
+            pointer-events: none;
+        }
+
+        .story-pane.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        /* -------------------------------------------------------------
+           PHASE 1: Hero Title + Headlights Ignition (0% - 20%)
+           ------------------------------------------------------------- */
+        .pane-ignition {
+            max-width: 620px;
+            transform: translateY(24px);
+        }
+
+        .pane-ignition.active {
+            transform: translateY(0);
+        }
+
+        .pane-ignition .eyebrow-red {
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--accent-crimson);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .pane-ignition h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(3.6rem, 8vw, 7.5rem);
+            font-weight: 800;
+            line-height: 0.92;
+            text-transform: uppercase;
+            letter-spacing: -0.01em;
+            margin-bottom: 20px;
+        }
+
+        .pane-ignition p {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 480px;
+            line-height: 1.65;
+            margin-bottom: 28px;
+        }
+
+        /* -------------------------------------------------------------
+           PHASE 2: Side Profile & Custom Engine Specs (20% - 50%)
+           Fade-in from Left per Strict User Spec
+           ------------------------------------------------------------- */
+        .pane-side-specs {
+            max-width: 700px;
+            transform: translateX(-60px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s var(--ease-cinematic), transform 0.5s var(--ease-cinematic);
+        }
+
+        .pane-side-specs.active {
+            transform: translateX(0);
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .pane-side-specs .eyebrow-red {
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--accent-crimson);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .pane-side-specs h2 {
+            font-family: var(--font-heading);
+            font-size: clamp(2.6rem, 5.2vw, 4.4rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            line-height: 1.02;
+            margin-bottom: 16px;
+        }
+
+        .pane-side-specs p {
+            font-size: 1.02rem;
+            color: #d1d5db;
+            line-height: 1.65;
+            max-width: 540px;
+            margin-bottom: 24px;
+        }
+
+        .spec-hud-row {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .spec-hud-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-card);
+            border-radius: 16px;
+            padding: 18px 22px;
+            min-width: 200px;
+            flex: 1;
+            transition: border-color 0.25s;
+        }
+
+        .spec-hud-card:hover {
+            border-color: rgba(225, 29, 72, 0.4);
+        }
+
+        .spec-hud-card .card-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--accent-crimson);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .spec-hud-card .card-val {
+            font-family: var(--font-heading);
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .spec-hud-card .card-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* -------------------------------------------------------------
+           PHASE 3: Rear Exhaust & Brotherhood (50% - 80%)
+           ------------------------------------------------------------- */
+        .pane-rear-stats {
+            max-width: 680px;
+            transform: translateY(28px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s var(--ease-cinematic), transform 0.5s var(--ease-cinematic);
+        }
+
+        .pane-rear-stats.active {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .pane-rear-stats .eyebrow-red {
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--accent-crimson);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .massive-stat-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.4rem, 5.5vw, 4.6rem);
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            text-transform: uppercase;
+            line-height: 1.02;
+            color: #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .route-badge-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .route-pill-badge {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-card);
+            padding: 6px 14px;
+            border-radius: 980px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .route-pill-badge:hover {
+            border-color: var(--accent-crimson);
+            background: rgba(225, 29, 72, 0.15);
+        }
+
+        /* -------------------------------------------------------------
+           PHASE 4: Hero Stance + Call To Action "Join The Ride" (80% - 100%)
+           ------------------------------------------------------------- */
+        .pane-cta-join {
+            max-width: 640px;
+            transform: translateY(32px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s var(--ease-cinematic), transform 0.5s var(--ease-cinematic);
+        }
+
+        .pane-cta-join.active {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .pane-cta-join .eyebrow-red {
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--accent-crimson);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .pane-cta-join h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(3.2rem, 7vw, 6.2rem);
+            font-weight: 800;
+            line-height: 0.95;
+            text-transform: uppercase;
+            letter-spacing: -0.01em;
+            margin-bottom: 18px;
+        }
+
+        .pane-cta-join p {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 520px;
+            line-height: 1.65;
+            margin-bottom: 28px;
+        }
+
+        /* ====================================================================
+           CONTINUATION SECTIONS (GARAGE, CREW, PROSPECT / JOIN US)
+           ==================================================================== */
+        .page-content-wrapper {
+            position: relative;
+            z-index: 20;
+            background: #0a0a0d;
+        }
+
+        .section-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 40px;
+        }
+
+        .section-heading-block {
+            margin-bottom: 50px;
+        }
+
+        .section-eyebrow {
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--accent-crimson);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .section-main-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.6rem, 5vw, 4.4rem);
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #ffffff;
+            line-height: 1.0;
+        }
+
+        /* --- STAGE 5: THE GARAGE & MOMENTS (75% - 90%) --- */
+        .swiper-3d-container {
+            width: 100%;
+            padding-top: 15px;
+            padding-bottom: 50px;
+        }
+
+        .swiper-slide {
+            width: clamp(290px, 75vw, 410px);
+            border-radius: 20px;
+            overflow: hidden;
+            background: #111116;
+            border: 1px solid var(--border-card);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+            transition: all 0.4s var(--ease-cinematic);
+            cursor: pointer;
+        }
+
+        .swiper-slide-active {
+            border-color: rgba(225, 29, 72, 0.5);
+            box-shadow: 0 0 45px rgba(225, 29, 72, 0.2);
+        }
+
+        .gallery-card-img {
+            width: 100%;
+            height: clamp(230px, 45vw, 300px);
+            overflow: hidden;
+            position: relative;
+            background: #000;
+        }
+
+        .gallery-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.65s var(--ease-cinematic);
+        }
+
+        .swiper-slide:hover .gallery-card-img img {
+            transform: scale(1.06);
+        }
+
+        .gallery-card-content {
+            padding: 24px 26px;
+            background: #0e0e12;
+            border-top: 1px solid var(--border-card);
+        }
+
+        .gallery-card-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--accent-crimson);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .gallery-card-title {
+            font-family: var(--font-heading);
+            font-size: 1.45rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 8px;
+            line-height: 1.15;
+            letter-spacing: 0.02em;
+        }
+
+        .gallery-card-desc {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        .gallery-nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .swiper-nav-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-card);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.25s var(--ease-cinematic);
+        }
+
+        .swiper-nav-btn:hover {
+            background: var(--accent-crimson);
+            border-color: var(--accent-crimson);
+            color: #ffffff;
+            box-shadow: var(--accent-glow);
+            transform: scale(1.08);
+        }
+
+        .swiper-pagination-bullet {
+            background: #44444a !important;
+            opacity: 0.6 !important;
+            width: 7px !important;
+            height: 7px !important;
+            transition: all 0.3s !important;
+        }
+
+        .swiper-pagination-bullet-active {
+            background: var(--accent-crimson) !important;
+            width: 24px !important;
+            border-radius: 6px !important;
+            box-shadow: var(--accent-glow) !important;
+            opacity: 1 !important;
+        }
+
+        /* --- THE CREW DIVISIONS --- */
+        .divisions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-top: 30px;
+        }
+
+        .division-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-card);
+            border-radius: 20px;
+            padding: 34px 28px;
+            transition: all 0.3s var(--ease-cinematic);
+        }
+
+        .division-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(225, 29, 72, 0.35);
+            transform: translateY(-6px);
+        }
+
+        .div-icon {
+            font-size: 1.6rem;
+            color: var(--accent-crimson);
+            margin-bottom: 18px;
         }
 
         .division-card h3 {
             font-family: var(--font-heading);
-            font-size: 1.15rem;
+            font-size: 1.45rem;
             font-weight: 700;
-            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
             margin-bottom: 10px;
+            color: #ffffff;
         }
 
         .division-card p {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            line-height: 1.5;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.6;
         }
 
-        /* --- CONNECT SECTION --- */
-        .connect-grid {
+        /* --- STAGE 6: PROSPECT / JOIN US (90% - 100%) --- */
+        .prospect-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 30px;
         }
 
-        .connect-card {
-            background: rgba(10, 10, 10, 0.3);
-            border: 1px solid var(--border-color);
+        .prospect-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-card);
             border-radius: 20px;
-            padding: 35px 25px;
-            text-align: left;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 36px 30px;
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .connect-card:hover {
-            border-color: rgba(204, 255, 0, 0.12);
-            background: rgba(15, 15, 15, 0.4);
-            transform: translateY(-3px);
-        }
-
-        .connect-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: rgba(204, 255, 0, 0.03);
-            border: 1px solid var(--border-glow);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.3rem;
-            color: var(--primary);
-            margin-bottom: 20px;
-            transition: all 0.3s;
-        }
-
-        .connect-card:hover .connect-icon {
-            background: var(--primary);
-            color: #000;
-            box-shadow: var(--primary-glow);
-        }
-
-        .connect-card h3 {
-            font-family: var(--font-heading);
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-        }
-
-        .connect-card p {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            line-height: 1.5;
-            margin-bottom: 20px;
-            flex-grow: 1;
-        }
-
-        .connect-btn {
-            font-family: var(--font-heading);
-            font-weight: 700;
-            font-size: 0.8rem;
-            color: var(--primary);
+            justify-content: space-between;
+            transition: all 0.3s var(--ease-cinematic);
             text-decoration: none;
+            color: inherit;
+        }
+
+        .prospect-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(225, 29, 72, 0.4);
+            transform: translateY(-6px);
+        }
+
+        .prospect-icon {
+            font-size: 2.1rem;
+            color: var(--accent-crimson);
+            margin-bottom: 16px;
+        }
+
+        .prospect-card h3 {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.04em;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .prospect-card p {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .prospect-btn-link {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #ffffff;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            border: 1px solid var(--border-glow);
-            background: rgba(204, 255, 0, 0.01);
-            padding: 8px 20px;
-            border-radius: 30px;
-            transition: all 0.3s;
-        }
-
-        .connect-btn:hover {
-            background: var(--primary);
-            color: #000;
-            box-shadow: var(--primary-glow);
-        }
-
-        @media (max-width: 991px) {
-            .connect-grid { grid-template-columns: 1fr; gap: 15px; }
-        }
-
-        /* --- FLOATING NATIVE MUSIC WIDGET --- */
-        /* --- FLOATING NATIVE MUSIC WIDGET --- */
-        #music-widget-container {
-            position: fixed;
-            bottom: 25px;
-            right: 25px;
-            z-index: 1000;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        #music-toggle {
-            background: #1DB954; /* Spotify Green */
-            color: #000;
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 8px 25px rgba(29, 185, 84, 0.35);
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            user-select: none;
-            position: relative;
-        }
-
-        #music-toggle::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            border-radius: 50%;
-            background: rgba(29, 185, 84, 0.4);
-            animation: musicPulse 2.5s infinite;
-            z-index: -1;
-        }
-
-        @keyframes musicPulse {
-            0% { transform: scale(1); opacity: 0.6; }
-            100% { transform: scale(1.45); opacity: 0; }
-        }
-
-        #music-toggle:hover {
-            transform: scale(1.08) translateY(-2px);
-            box-shadow: 0 10px 30px rgba(29, 185, 84, 0.55);
-            background: #1ed760;
-        }
-
-        #music-toggle i {
-            font-size: 1.25rem;
-            transition: opacity 0.3s;
-        }
-
-        /* Toggle between note icon and wave bars */
-        .music-wave-bars {
-            display: none;
-            align-items: flex-end;
-            gap: 2.5px;
-            width: 14px;
-            height: 12px;
-        }
-        .music-wave-bars span {
-            width: 2.5px;
-            height: 100%;
-            background-color: #000;
-            border-radius: 1px;
-            animation: waveBounce 0.8s ease-in-out infinite alternate;
-        }
-        .music-wave-bars span:nth-child(2) { animation-delay: 0.2s; }
-        .music-wave-bars span:nth-child(3) { animation-delay: 0.4s; }
-
-        @keyframes waveBounce {
-            0% { height: 20%; }
-            100% { height: 100%; }
-        }
-
-        #music-widget-container.playing #music-toggle i {
-            display: none;
-        }
-        #music-widget-container.playing #music-toggle .music-wave-bars {
-            display: flex;
-        }
-
-        #music-player-drawer {
-            position: absolute;
-            bottom: 60px;
-            right: 0;
-            width: 320px;
-            background: rgba(10, 10, 10, 0.95);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 20px;
-            padding: 12px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.85);
-            opacity: 0;
-            transform: scale(0.9) translateY(10px);
-            pointer-events: none;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            z-index: 1001;
-        }
-
-        /* Close Button overlaying the top-right of the player */
-        #music-close {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: #111;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #fff;
-            cursor: pointer;
-            font-size: 0.65rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-            transition: all 0.2s ease;
-            z-index: 10;
-        }
-
-        #music-close:hover {
-            background: #ff4a4a;
-            border-color: #ff4a4a;
-            transform: scale(1.1);
-        }
-
-        .music-player-content {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .music-track-info {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            padding-right: 20px;
-        }
-
-        .music-track-title {
-            font-family: var(--font-heading);
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #fff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .music-track-artist {
-            font-size: 0.75rem;
-            color: var(--primary);
-            font-family: var(--font-heading);
-            letter-spacing: 0.5px;
+            border-top: 1px solid var(--border-card);
+            padding-top: 16px;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
-            font-weight: 600;
+            transition: color 0.2s, gap 0.2s;
         }
 
-        .music-controls {
-            display: flex;
+        .prospect-card:hover .prospect-btn-link {
+            color: var(--accent-crimson);
+            gap: 10px;
+        }
+
+        /* --- LIGHTBOX MODAL --- */
+        .lightbox-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            z-index: 100000;
+            display: none;
             align-items: center;
             justify-content: center;
-            gap: 20px;
+            padding: 24px;
         }
 
-        .music-btn {
-            background: none;
-            border: none;
-            color: #ccc;
-            font-size: 1.25rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
+        .lightbox-overlay.active {
             display: flex;
-            align-items: center;
-            justify-content: center;
         }
 
-        .music-btn:hover {
-            color: #fff;
-            transform: scale(1.1);
-        }
-
-        .music-btn.play-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #fff;
-            color: #000;
-            font-size: 1.15rem;
-            box-shadow: 0 4px 10px rgba(255,255,255,0.1);
-        }
-
-        .music-btn.play-btn:hover {
-            background: var(--primary);
-            color: #000;
-            transform: scale(1.08);
-            box-shadow: var(--primary-glow);
-        }
-
-        /* Wave visualizer inside the player */
-        .music-wave-visualizer {
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-            gap: 3px;
-            height: 15px;
-            opacity: 0.25;
-            transition: opacity 0.3s;
-        }
-
-        #music-widget-container.playing .music-wave-visualizer {
-            opacity: 0.85;
-        }
-
-        .music-wave-visualizer span {
-            width: 3px;
-            height: 100%;
-            background-color: var(--primary);
-            border-radius: 1px;
-        }
-
-        #music-widget-container.playing .music-wave-visualizer span {
-            animation: visualizerBounce 0.6s ease-in-out infinite alternate;
-        }
-        #music-widget-container.playing .music-wave-visualizer span:nth-child(1) { animation-duration: 0.4s; }
-        #music-widget-container.playing .music-wave-visualizer span:nth-child(2) { animation-duration: 0.75s; }
-        #music-widget-container.playing .music-wave-visualizer span:nth-child(3) { animation-duration: 0.5s; }
-        #music-widget-container.playing .music-wave-visualizer span:nth-child(4) { animation-duration: 0.7s; }
-        #music-widget-container.playing .music-wave-visualizer span:nth-child(5) { animation-duration: 0.45s; }
-
-        @keyframes visualizerBounce {
-            0% { height: 10%; }
-            100% { height: 100%; }
-        }
-
-        /* Toggle display states when active */
-        #music-widget-container.expanded #music-toggle {
-            opacity: 0;
-            transform: scale(0.8);
-            pointer-events: none;
-        }
-
-        #music-widget-container.expanded #music-player-drawer {
-            opacity: 1;
-            transform: scale(1) translateY(0);
-            pointer-events: auto;
-        }
-
-        /* Cover Art Container */
-        .music-cover-container {
+        .lightbox-box {
+            max-width: 900px;
             width: 100%;
-            height: 160px;
-            border-radius: 12px;
+            background: #111116;
+            border: 1px solid var(--border-card);
+            border-radius: 24px;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9);
+        }
+
+        .lightbox-img-wrap {
+            width: 100%;
+            max-height: 520px;
+            overflow: hidden;
             background: #000;
         }
-        #player-cover-art {
+
+        .lightbox-img-wrap img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.5s ease;
         }
 
-        /* Progress Bar */
-        .music-progress-container {
+        .lightbox-info {
+            padding: 26px 30px;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--border-card);
+            color: #fff;
             display: flex;
-            flex-direction: column;
-            gap: 6px;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
             cursor: pointer;
-            margin-top: 5px;
-            user-select: none;
-        }
-        .music-progress-track {
-            width: 100%;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 2px;
-            position: relative;
-        }
-        .music-progress-bar {
-            height: 100%;
-            width: 0%;
-            background: #1DB954; /* Spotify Green */
-            border-radius: 2px;
-            position: relative;
-        }
-        .music-progress-container:hover .music-progress-track {
-            height: 6px;
-        }
-        .music-progress-container:hover .music-progress-bar {
-            background: #1ed760;
-        }
-        .music-time-info {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.7rem;
-            color: #8e8e93;
-            font-family: var(--font-heading);
-            font-weight: 700;
+            z-index: 10;
         }
 
-        /* Responsive styling for Music widget */
-        @media (max-width: 576px) {
-            #music-widget-container {
-                bottom: 20px;
-                right: 20px;
-            }
-            #music-widget-container.expanded {
-                left: 20px;
-                right: 20px;
-            }
-            #music-player-drawer {
-                width: 100%;
-            }
+        .lightbox-close:hover {
+            background: var(--accent-crimson);
+            color: #fff;
         }
 
         /* --- FOOTER --- */
         footer {
-            background: #020202;
-            padding: 50px 0;
+            background: #040406;
+            padding: 60px 40px 40px;
             text-align: center;
+            border-top: 1px solid var(--border-card);
+            position: relative;
+            z-index: 20;
         }
 
         .footer-logo {
             font-family: var(--font-heading);
-            font-weight: 900;
-            font-size: 1.4rem;
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: 0.15em;
             text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: #fff;
             margin-bottom: 12px;
+            color: #ffffff;
         }
 
         .footer-logo span {
-            color: var(--primary);
+            color: var(--accent-crimson);
         }
 
         .footer-desc {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            max-width: 450px;
-            margin: 0 auto 25px;
-            line-height: 1.6;
-        }
-
-        .footer-socials {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 25px;
-        }
-
-        .social-link {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.01);
-            border: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-size: 1rem;
-            text-decoration: none;
-            transition: all 0.3s;
-        }
-
-        .social-link:hover {
-            background: var(--primary);
-            color: #000;
-            border-color: var(--primary);
-            box-shadow: var(--primary-glow);
-            transform: translateY(-2px);
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            max-width: 520px;
+            margin: 0 auto 24px;
+            line-height: 1.65;
         }
 
         .footer-copy {
-            font-size: 0.7rem;
+            font-size: 0.74rem;
             color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            font-weight: 600;
-            border-top: 1px solid rgba(255, 255, 255, 0.03);
-            padding-top: 25px;
-            display: inline-block;
-            width: 100%;
-            max-width: 500px;
+            letter-spacing: 0.1em;
+            font-weight: 500;
+        }
+
+        /* --- MOBILE RESPONSIVE TWEAKS --- */
+        @media (max-width: 900px) {
+            .hud-header { padding: 0 20px; }
+            .hud-nav { display: none; }
+            .hud-right-bar { display: none; }
+            .hud-scroll-explore { display: none; }
+            .overlay-layer, .story-pane { padding: 0 24px; }
+            .section-container { padding: 70px 20px; }
+            .massive-stat-title { font-size: 2.3rem; }
+            .giant-watermark-text { font-size: 5rem; }
+            .spec-hud-row { flex-direction: column; }
         }
     </style>
 </head>
 <body>
 
-    <!-- SCREEN LOADING BOOT SYSTEM -->
-    <div id="loading-overlay">
-        <div class="loader-card">
-            <!-- Project Logo Asset -->
-            <img src="Mandor kitchen teks@4x.jpg" alt="Mandor Kitchen Logo" class="loader-logo">
-            
-            <!-- Sleek Cyber Progress Line -->
-            <div class="loader-progress-track">
-                <div class="loader-progress-bar" id="boot-progress"></div>
+    <!-- ====================================================================
+         1. PRELOADER SCREEN
+         ==================================================================== -->
+    <div id="preloader">
+        <div class="loader-brand">PAK MANDOR</div>
+        <div class="loader-status">FIRING UP THE ENGINE...</div>
+        <div class="loader-bar-wrap">
+            <div class="loader-bar-fill" id="loaderFill"></div>
+        </div>
+        <div class="loader-counter" id="loaderCount">0%</div>
+    </div>
+
+    <!-- ====================================================================
+         2. FIXED HUD OVERLAYS (HEADER, RIGHT BAR, BOTTOM PROGRESS)
+         ==================================================================== -->
+    <!-- Top Header -->
+    <header class="hud-header">
+        <a class="hud-brand" href="#scrolly">
+            PAK MANDOR
+        </a>
+
+        <nav class="hud-nav">
+            <a class="hud-nav-link" href="#creed">THE CREED</a>
+            <a class="hud-nav-link" href="#garage">GARAGE</a>
+            <a class="hud-nav-link" href="#journeys">JOURNEYS</a>
+            <a class="hud-nav-link" href="#crew">THE CREW</a>
+        </nav>
+
+        <a class="btn-join-pack" href="#prospect">
+            JOIN THE PACK
+        </a>
+    </header>
+
+    <!-- Right Floating Bar -->
+    <aside class="hud-right-bar">
+        <a href="https://maps.app.goo.gl/yB9Szj77yx2RWXoR6" target="_blank" class="hud-social-btn" title="Lokasi Telkom University"><i class="bi bi-geo-alt"></i></a>
+        <a href="https://www.instagram.com/_pakmandor/" target="_blank" class="hud-social-btn" title="Instagram @_pakmandor"><i class="bi bi-instagram"></i></a>
+        <a href="https://api.whatsapp.com/send/?phone=6281343139894" target="_blank" class="hud-social-btn" title="WhatsApp Admin"><i class="bi bi-whatsapp"></i></a>
+        
+        <!-- Audio Ambient Toggle -->
+        <button class="hud-audio-btn" id="audioToggleBtn" title="Soundtrack Toggle (Brodyaga.mp3)">
+            <i class="bi bi-volume-mute" id="audioIcon"></i>
+        </button>
+    </aside>
+
+    <!-- Bottom Scroll Indicator -->
+    <div class="hud-scroll-explore">
+        <span>SCROLL TO EXPLORE</span>
+        <div class="hud-mouse-pill">
+            <div class="hud-mouse-dot"></div>
+        </div>
+    </div>
+
+    <!-- Bottom Reading Progress Bar (0% - 100%) -->
+    <div id="hud-bottom-progress"></div>
+
+    <!-- ====================================================================
+         3. PINNED SCROLLYTELLING CONTAINER (THREE.JS 3D SUPERBIKE)
+         ==================================================================== -->
+    <div class="scrolly-section" id="scrolly">
+        <!-- Real-time Three.js 3D WebGL Canvas -->
+        <canvas id="webgl-canvas"></canvas>
+        <div class="canvas-vignette"></div>
+
+        <!-- Floating Storyboard Overlays (Strictly following the 4 stages from user spec) -->
+        <div class="overlay-layer">
+            <!-- Phase 1 (0% - 20%): Hero title motor club + lampu depan motor menyala -->
+            <div class="story-pane pane-ignition active" id="pane-1">
+                <span class="eyebrow-red">EST. 2024 • TELKOM UNIVERSITY BANDUNG</span>
+                <h1>RIDE AS ONE.<br>STAND FOREVER.</h1>
+                <p>Lebih dari sekadar roda dua di atas aspal. Kami adalah ikatan persaudaraan, dedikasi pada mesin kustom, dan kebebasan menjelajah jalanan tanpa batas.</p>
+                <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-crimson); background: rgba(225,29,72,0.12); border: 1px solid rgba(225,29,72,0.35); padding: 7px 16px; border-radius: 999px; width: fit-content;">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-crimson); box-shadow: var(--accent-glow); animation: pulseText 1.2s infinite alternate;"></span>
+                    SYSTEM ARMED • DUAL HEADLIGHTS IGNITION
+                </div>
             </div>
-            
-            <!-- Typewriter Terminal Output -->
-            <div class="loader-console" id="console-log">
-                <span class="accent">> </span>Initializing System Core...
+
+            <!-- Phase 2 (20% - 50%): Rotasi motor ke samping + teks spek custom/mesin muncul fade-in dari kiri -->
+            <div class="story-pane pane-side-specs" id="pane-2">
+                <span class="eyebrow-red">THE MACHINE & CUSTOM BUILD</span>
+                <h2>CUSTOM BUILD & SPESIFIKASI</h2>
+                <p>Karakter mesin gahar berpadu dengan ketelitian seni kustom. Setiap unit dibangun untuk performa, estetika, dan keandalan di setiap kilometer aspal Bandung.</p>
+                <div class="spec-hud-row">
+                    <div class="spec-hud-card">
+                        <span class="card-label">ENGINE SPEC</span>
+                        <div class="card-val">998cc SUPERCHARGED</div>
+                        <div class="card-desc">Centrifugal supercharger • 231 HP • Ram-Air</div>
+                    </div>
+                    <div class="spec-hud-card">
+                        <span class="card-label">CHASSIS & BRAKES</span>
+                        <div class="card-val">TRELLIS & BREMBO</div>
+                        <div class="card-desc">Kawasaki Green trellis • 330mm Brembo discs</div>
+                    </div>
+                    <div class="spec-hud-card">
+                        <span class="card-label">BROTHERHOOD CODE</span>
+                        <div class="card-val">NO ONE LEFT BEHIND</div>
+                        <div class="card-desc">Solidaritas penuh: berangkat satu, pulang semua</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 3 (50% - 80%): Zoom/rotasi ke knalpot & ban belakang + teks brotherhood/karakter motor -->
+            <div class="story-pane pane-rear-stats" id="pane-3">
+                <span class="eyebrow-red">EXHAUST NOTE & BROTHERHOOD</span>
+                <h2 class="massive-stat-title">10+ RUTE IKONIK BANDUNG</h2>
+                <p style="color: var(--text-secondary); max-width: 580px; margin-bottom: 22px; font-size: 1.02rem; line-height: 1.65;">
+                    Karakter sejati sebuah motor dan persaudaraan teruji di aspal jalanan. Dari dinginnya flyover Pasupati larut malam hingga tanjakan kabut Dago Pakar.
+                </p>
+                <div class="route-badge-row">
+                    <span class="route-pill-badge">FLYOVER PASUPATI</span>
+                    <span class="route-pill-badge">DAGO PAKAR</span>
+                    <span class="route-pill-badge">TAHURA DJUANDA</span>
+                    <span class="route-pill-badge">GIIAS SUDIRMAN</span>
+                    <span class="route-pill-badge">KBP IKEA</span>
+                </div>
+            </div>
+
+            <!-- Phase 4 (80% - 100%): Motor kembali ke posisi gagah + Call to Action "Join The Ride" -->
+            <div class="story-pane pane-cta-join" id="pane-4">
+                <span class="eyebrow-red">NIGHT RUN READY • TELKOM UNIVERSITY</span>
+                <h1>JOIN THE RIDE.</h1>
+                <p>Buka jalanmu bersama keluarga besar Pak Mandor Telkom University. Tancap gas menuju petualangan berikutnya di atas aspal.</p>
+                <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                    <a href="#prospect" class="btn-join-pack" style="padding: 12px 30px; font-size: 0.92rem; background: var(--accent-crimson); color: #fff;">
+                        JOIN THE PACK (PROSPECT) <i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a href="#garage" class="btn-join-pack" style="padding: 12px 26px; font-size: 0.92rem; background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.2); color: #fff;">
+                        THE GARAGE & MOMENTS <i class="bi bi-arrow-down"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- INTERACTIVE FLOATING NAVBAR -->
-    <div class="navbar-wrapper">
-        <nav class="navbar-custom">
-            <!-- Brand Logotype -->
-            <a class="nav-brand" href="#hero">PAK <span>MANDOR</span></a>
-            
-            <!-- Clock Widget (Desktop only) -->
-            <div class="nav-clock d-desktop">
-                <i class="bi bi-clock-history"></i>
-                <span id="clock-display">00:00:00</span>
-                <span class="status-indicator">
-                    <span class="pulse-dot"></span> KOMUNITAS
-                </span>
+    <!-- ====================================================================
+         4. CONTINUATION SECTIONS (GARAGE, CREW, PROSPECT / JOIN US)
+         ==================================================================== -->
+    <div class="page-content-wrapper">
+        <!-- Stage 5: The Garage & Moments (75% - 90%) -->
+        <section id="garage" class="section-container">
+            <div class="section-heading-block">
+                <span class="section-eyebrow">THE VISUAL ARCHIVE</span>
+                <h2 class="section-main-title">THE GARAGE & MOMENTS</h2>
+                <p style="color: var(--text-secondary); margin-top: 12px; font-size: 0.98rem;">10 potret otentik perjalanan, sunmori, dan kebersamaan kru Pak Mandor di berbagai sudut Bandung.</p>
             </div>
 
-            <!-- Hamburger Button for Mobile -->
-            <button class="nav-toggle" id="navToggle" aria-label="Toggle Navigation">
-                <i class="bi bi-grid-3x3-gap-fill"></i>
-            </button>
-
-            <!-- Navigation Links -->
-            <div class="nav-links" id="navLinks">
-                <a class="nav-link" href="#hero">HOME</a>
-                <a class="nav-link" href="#about">ABOUT</a>
-                <a class="nav-link" href="#gallery">GALLERY</a>
-                <a class="nav-link" href="#team">TEAM</a>
-                <a class="nav-link" href="#connect">CONNECT</a>
-            </div>
-        </nav>
-    </div>
-
-    <!-- MAIN INTERACTIVE PORTFOLIO -->
-    <main>
-        
-        <!-- HERO SEGMENT WITH ACHIEVEMENTS & CYBER RUNNING MARQUEE -->
-        <section id="hero">
-            <div class="container hero-container">
-                <!-- Glowing Campaign Badge -->
-                <div class="glass-badge" data-aos="fade-down">
-                    <span class="pulse-dot"></span> COMMUNITY PORTFOLIO
-                </div>
-                
-                <h1 class="hero-title" data-aos="zoom-out" data-aos-duration="1100">
-                    PAK <span>MANDOR</span>
-                </h1>
-                
-                <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="200">
-                    Galeri & Portfolio Kegiatan Komunitas Pecinta Kuliner Mahasiswa Telkom University. Merayakan kebersamaan, kreativitas, dan kolaborasi.
-                </p>
-                
-                <div class="hero-buttons" data-aos="fade-up" data-aos-delay="300">
-                    <a href="#gallery" class="btn-premium">
-                        Jelajahi Galeri <i class="bi bi-images"></i>
-                    </a>
-                    <a href="#about" class="btn-premium btn-secondary">
-                        Tentang Kami
-                    </a>
-                </div>
-
-                <!-- Stats Deck -->
-                <div class="stats-row" data-aos="fade-up" data-aos-delay="400">
-                    <div class="stat-item">
-                        <span class="stat-number">10+</span>
-                        <span class="stat-label">Momen Kegiatan</span>
-                    </div>
-                    <div class="stat-sep">/</div>
-                    <div class="stat-item">
-                        <span class="stat-number">50+</span>
-                        <span class="stat-label">Anggota Aktif</span>
-                    </div>
-                    <div class="stat-sep">/</div>
-                    <div class="stat-item">
-                        <span class="stat-number">TELYU</span>
-                        <span class="stat-label">Pusat Komunitas</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Interactive Scroll Indicator -->
-            <a href="#about" class="scroll-indicator" data-aos="fade-up" data-aos-delay="500">
-                SCROLL DOWN
-                <i class="bi bi-chevron-double-down"></i>
-            </a>
-
-            <!-- Running Banner Marquee -->
-            <div class="marquee-container">
-                <div class="marquee-content">
-                    <span>🔥 PORTFOLIO GALERI KEGIATAN KOMUNITAS PAK MANDOR TELKOM UNIVERSITY • MERAYAKAN KEBERSAMAAN, KREATIVITAS, DAN DISKUSI KULINER BERSAMA • THE HYPEST CAMPUS COMMUNITY IN BANDUNG • 2026 EDITION 🔥 </span>
-                    <span>🔥 PORTFOLIO GALERI KEGIATAN KOMUNITAS PAK MANDOR TELKOM UNIVERSITY • MERAYAKAN KEBERSAMAAN, KREATIVITAS, DAN DISKUSI KULINER BERSAMA • THE HYPEST CAMPUS COMMUNITY IN BANDUNG • 2026 EDITION 🔥 </span>
-                </div>
-            </div>
-        </section>
-
-        <!-- ABOUT & VISION SEGMENT -->
-        <section id="about">
-            <div class="container">
-                <div class="about-wrapper">
-                    <div class="about-text" data-aos="fade-right">
-                        <div class="glass-badge" style="margin-bottom: 15px;">ABOUT US</div>
-                        <h3><i class="bi bi-info-circle-fill"></i> Mengenal Komunitas Kami</h3>
-                        <p>Komunitas Pak Mandor (Mandor Kitchen) didirikan sebagai wadah kumpul bagi mahasiswa pecinta kuliner kreatif di Telkom University. Kami berfokus pada eksplorasi cita rasa kopi regal yang creamy dan soft cookies buatan rumah, serta menjadikannya sebagai media perantara untuk mempererat tali persahabatan dan berbagi cerita hangat di lingkungan kampus.</p>
-                        <p>Website ini didesain sebagai galeri portofolio perjalanan komunitas kami—menyimpan setiap kenangan berharga mulai dari sesi berbagi resep kuliner khas secara kolektif, keseruan gotong royong mempersiapkan acara kumpul bersama, hingga kehangatan saat membagikan kreasi kopi kami kepada teman-teman mahasiswa Telkom lainnya. Kami percaya kebersamaan adalah cara terbaik untuk menyatukan kepala dan menghadirkan tawa.</p>
-                        <a href="#gallery" class="btn-premium" style="padding: 12px 28px; font-size: 0.85rem;">Lihat Dokumentasi Kegiatan</a>
-                    </div>
-                    
-                    <div class="vision-mission-box" data-aos="fade-left">
-                        <div class="vm-item">
-                            <h4>Visi Komunitas</h4>
-                            <p>Menjadi wadah perkumpulan mahasiswa yang hangat, kreatif, dan suportif di lingkungan kampus, serta menciptakan ruang berkumpul untuk mempererat persaudaraan dan menyebarkan energi positif.</p>
-                        </div>
-                        <div class="vm-item">
-                            <h4>Misi Komunitas</h4>
-                            <ul class="vm-list">
-                                <li>Mengadakan sesi berkumpul (gathering) secara berkala untuk mempererat keakraban antar-anggota.</li>
-                                <li>Membangun relasi dan keakraban di lingkungan kampus melalui kegiatan sosial dan berbagi hal-hal positif.</li>
-                                <li>Mendokumentasikan dan membagikan energi positif kebersamaan komunitas secara visual kepada publik.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- JOURNAL GALLERY SEGMENT (DOKUMENTASI DOK1-DOK10) -->
-        <section id="gallery">
-            <div class="container">
-                <div class="section-header" data-aos="fade-down">
-                    <span>Visual Archive</span>
-                    <h2>Galeri Kegiatan <span>& Dokumentasi</span></h2>
-                </div>
-
-                <div class="gallery-grid">
+            <!-- Swiper Carousel -->
+            <div class="swiper swiper-3d-container">
+                <div class="swiper-wrapper">
                     <!-- dok1.jpg -->
-                    <div class="gallery-item gi-8" data-aos="fade-up">
-                        <img src="dok1.jpg" alt="Gathering Awal">
-                        <div class="gallery-overlay">
-                            <span>01 / Kebersamaan</span>
-                            <h4>Gathering & Pertemuan Perdana</h4>
-                            <p>Sesi kumpul perdana seluruh anggota untuk menyelaraskan visi kegiatan dan ide keseruan komunitas ke depan.</p>
+                    <div class="swiper-slide" onclick="openLightbox('dok1.jpg', '01 / ART RIDE', 'Eksplorasi di Galeri Seni', 'Weekend ride santai menyusuri jalanan kota Bandung menuju galeri lukisan seni. Mencari inspirasi visual baru di luar rutinitas ruang kuliah.')">
+                        <div class="gallery-card-img">
+                            <img src="dok1.jpg" alt="Eksplorasi di Galeri Seni" loading="lazy">
+                        </div>
+                        <div class="gallery-card-content">
+                            <span class="gallery-card-badge">01 / ART RIDE</span>
+                            <h3 class="gallery-card-title">Eksplorasi di Galeri Seni</h3>
+                            <p class="gallery-card-desc">Weekend ride santai menyusuri galeri lukisan Bandung. Menyegarkan pikiran di sela kesibukan kampus.</p>
                         </div>
                     </div>
 
                     <!-- dok2.jpg -->
-                    <div class="gallery-item gi-4" data-aos="fade-up">
-                        <img src="dok2.jpg" alt="Eksplorasi Rasa">
-                        <div class="gallery-overlay">
-                            <span>02 / Kreativitas & Diskusi</span>
-                            <h4>Sesi Berbagi Cerita</h4>
-                            <p>Mendiskusikan berbagai ide seru dan kegiatan menarik yang bisa dilakukan bersama oleh komunitas.</p>
+                    <div class="swiper-slide" onclick="openLightbox('dok2.jpg', '02 / NATURE ESCAPE', 'Satu Tekad Menembus Tahura', 'Konvoi riding sejuk melintasi rimbunnya hutan pinus Dago Pakar hingga Tahura Ir. H. Djuanda. Gelang masuk sebagai simbol kebersamaan squad.')">
+                        <div class="gallery-card-img">
+                            <img src="dok2.jpg" alt="Satu Tekad Menembus Tahura" loading="lazy">
+                        </div>
+                        <div class="gallery-card-content">
+                            <span class="gallery-card-badge">02 / NATURE ESCAPE</span>
+                            <h3 class="gallery-card-title">Satu Tekad Menembus Tahura</h3>
+                            <p class="gallery-card-desc">Konvoi sejuk melintasi hutan pinus Dago Pakar hingga Tahura Djuanda. Gelang masuk jadi lambang kompak.</p>
                         </div>
                     </div>
 
                     <!-- dok3.jpg -->
-                    <div class="gallery-item gi-4-300" data-aos="fade-up">
-                        <img src="dok3.jpg" alt="Sesi Seduh Kopi">
-                        <div class="gallery-overlay">
-                            <span>03 / Dapur Komunitas</span>
-                            <h4>Seduhan Kopi Hangat</h4>
-                            <p>Menikmati seduhan kopi manis sebagai teman ngobrol dan berdiskusi santai di basecamp.</p>
+                    <div class="swiper-slide" onclick="openLightbox('dok3.jpg', '03 / AUTO SHOW', 'Serbu GIIAS Bandung 2025', 'Touring komunitas mengunjungi pameran otomotif GIIAS Bandung di Sudirman Grand Ballroom. Melihat langsung tren mobil masa depan dan inovasi roda dua.')">
+                        <div class="gallery-card-img">
+                            <img src="dok3.jpg" alt="Serbu GIIAS Bandung 2025" loading="lazy">
+                        </div>
+                        <div class="gallery-card-content">
+                            <span class="gallery-card-badge">03 / AUTO SHOW</span>
+                            <h3 class="gallery-card-title">Serbu GIIAS Bandung 2025</h3>
+                            <p class="gallery-card-desc">Touring memadati gerbang utama GIIAS Sudirman. Melihat langsung teknologi masa depan dunia otomotif.</p>
                         </div>
                     </div>
 
                     <!-- dok4.jpg -->
-                    <div class="gallery-item gi-4-300" data-aos="fade-up">
-                        <img src="dok4.jpg" alt="Baking Session">
-                        <div class="gallery-overlay">
-                            <span>04 / Dapur Komunitas</span>
-                            <h4>Cemilan Diskusi Akhir Pekan</h4>
-                            <p>Menyiapkan cemilan manis bersama secara santai sebagai pelengkap keseruan kumpul akhir pekan.</p>
+                    <div class="swiper-slide" onclick="openLightbox('dok4.jpg', '04 / CITY CRUISE', 'Hangout di Lorong IKEA', 'Rolling ride santai ke kawasan Kota Baru Parahyangan. Mirror selfie di antara rak warehouse raksasa sambil melepas lelah setelah riding.')">
+                        <div class="gallery-card-img">
+                            <img src="dok4.jpg" alt="Hangout di Lorong IKEA" loading="lazy">
+                        </div>
+                        <div class="gallery-card-content">
+                            <span class="gallery-card-badge">04 / CITY CRUISE</span>
+                            <h3 class="gallery-card-title">Hangout di Lorong IKEA</h3>
+                            <p class="gallery-card-desc">Rolling ride ke Kota Baru Parahyangan. Mirror selfie di lorong warehouse ikonik setelah lepas helm.</p>
                         </div>
                     </div>
 
                     <!-- dok5.jpg -->
-                    <div class="gallery-item gi-4-300" data-aos="fade-up">
-                        <img src="dok5.jpg" alt="Sesi Sharing">
-                        <div class="gallery-overlay">
-                            <span>05 / Apresiasi Karya</span>
-                            <h4>Saling Bertukar Ide</h4>
-                            <p>Sesi diskusi santai untuk saling mengapresiasi karya kreatif dan gagasan dari setiap anggota.</p>
+                    <div class="swiper-slide" onclick="openLightbox('dok5.jpg', '05 / CHILL SPOT', 'Kumpul Senja di Tribun Terbuka', 'Melepas helm dan jaket riding di amphitheater terbuka beratapkan langit senja Bandung. Sesi bertukar cerita dan obrolan hangat seputar mesin dan rute.')">
+                        <div class="gallery-card-img">
+                            <img src="dok5.jpg" alt="Kumpul Senja di Tribun Terbuka" loading="lazy">
+                        </div>
+                        <div class="gallery-card-content">
+                            <span class="gallery-card-badge">05 / CHILL SPOT</span>
+                            <h3 class="gallery-card-title">Kumpul Senja Tribun Terbuka</h3>
+                            <p class="gallery-card-desc">Nongkrong di amphitheater terbuka beratapkan senja. Menikmati minuman dingin dan obrolan hangat.</p>
                         </div>
                     </div>
 
                     <!-- dok6.jpg -->
-                    <div class="gallery-item gi-3" data-aos="fade-up">
-                        <img src="dok6.jpg" alt="Persiapan Acara">
-                        <div class="gallery-overlay">
-                            <span>06 / Gotong Royong</span>
-                            <h4>Kerja Bakti Dekorasi Stand</h4>
-                            <p>Gotong royong merakit dan menghias dekorasi stand pameran komunitas untuk meramaikan acara kampus.</p>
+                    <div class="swiper-slide" onclick="openLightbox('dok6.jpg', '06 / NIGHT RIDE', 'Menyapa Sudut Klasik Bandung', 'City rolling malam membelah udara sejuk Bandung di depan bangunan megah bergaya vintage Eropa. Kenangan malam yang selalu berkesan membekas.')">
+                        <div class="gallery-card-img">
+                            <img src="dok6.jpg" alt="Menyapa Sudut Klasik Bandung" loading="lazy">
+                        </div>
+                        <div class="gallery-card-content">
+                            <span class="gallery-card-badge">06 / NIGHT RIDE</span>
+                            <h3 class="gallery-card-title">Menyapa Sudut Klasik Bandung</h3>
+                            <p class="gallery-card-desc">City rolling malam di depan arsitektur megah vintage Eropa. Dinginnya malam selalu punya cerita.</p>
                         </div>
                     </div>
 
                     <!-- dok7.jpg -->
-                    <div class="gallery-item gi-3" data-aos="fade-up">
-                        <img src="dok7.jpg" alt="Pelaksanaan Event">
-                        <div class="gallery-overlay">
-                            <span>07 / Kegiatan Sosial</span>
-                            <h4>Menyambut Teman Baru</h4>
-                            <p>Membuka stand komunitas dan menyambut hangat teman-teman mahasiswa yang tertarik bergabung.</p>
+                    <div class="swiper-slide" onclick="openLightbox('dok7.jpg', '07 / BROTHERHOOD', 'Fist Bump Solidaritas Crew', 'Tos melingkar gelang GIIAS sebagai lambang loyalitas sesama anggota komunitas. Komitmen untuk selalu saling bantu di mana pun roda berputar.')">
+                        <div class="gallery-card-img">
+                            <img src="dok7.jpg" alt="Fist Bump Solidaritas Crew" loading="lazy">
+                        </div>
+                        <div class="gallery-card-content">
+                            <span class="gallery-card-badge">07 / BROTHERHOOD</span>
+                            <h3 class="gallery-card-title">Fist Bump Solidaritas Crew</h3>
+                            <p class="gallery-card-desc">Tos melingkar gelang neon GIIAS sebagai simbol loyalitas. Selalu saling support di jalan dan kampus.</p>
                         </div>
                     </div>
 
                     <!-- dok8.jpg -->
-                    <div class="gallery-item gi-3" data-aos="fade-up">
-                        <img src="dok8.jpg" alt="Sosialisasi Kampus">
-                        <div class="gallery-overlay">
-                            <span>08 / Berbagi Ceria</span>
-                            <h4>Menyebarkan Senyuman</h4>
-                            <p>Berbagi kebahagiaan kecil dan menjalin interaksi akrab dengan teman-teman di sekitar kampus.</p>
+                    <div class="swiper-slide" onclick="openLightbox('dok8.jpg', '08 / SUNMORI RIDE', 'Riding ke Puncak Bukit Bandung', 'Sunmori pagi menembus dinginnya kabut menuju bukit Bandung. Dilengkapi helm KYT dan safety gear, menikmati panorama kota dari ketinggian.')">
+                        <div class="gallery-card-img">
+                            <img src="dok8.jpg" alt="Riding ke Puncak Bukit Bandung" loading="lazy">
+                        </div>
+                        <div class="gallery-card-content">
+                            <span class="gallery-card-badge">08 / SUNMORI RIDE</span>
+                            <h3 class="gallery-card-title">Riding ke Puncak Bukit</h3>
+                            <p class="gallery-card-desc">Sunmori menembus kabut pagi bukit Bandung. Helm KYT & gear lengkap, menikmati city view dari atas.</p>
                         </div>
                     </div>
 
                     <!-- dok9.jpg -->
-                    <div class="gallery-item gi-3" data-aos="fade-up">
-                        <img src="dok9.jpg" alt="Keberhasilan Kegiatan">
-                        <div class="gallery-overlay">
-                            <span>09 / Evaluasi Positif</span>
-                            <h4>Program Kerja Terlaksana</h4>
-                            <p>Ekspresi lega dan bahagia seluruh kru setelah menyelesaikan rangkaian program kerja luar ruangan.</p>
+                    <div class="swiper-slide" onclick="openLightbox('dok9.jpg', '09 / RANDOM DISCOVERY', 'Menjumpai Sang Optimus Prime', 'Spot foto ikonik bersama instalasi patung robot raksasa dari onderdil otomotif daur ulang. Keseruan spontan yang selalu hadir di setiap rute.')">
+                        <div class="gallery-card-img">
+                            <img src="dok9.jpg" alt="Menjumpai Sang Optimus Prime" loading="lazy">
+                        </div>
+                        <div class="gallery-card-content">
+                            <span class="gallery-card-badge">09 / RANDOM DISCOVERY</span>
+                            <h3 class="gallery-card-title">Menjumpai Optimus Prime</h3>
+                            <p class="gallery-card-desc">Spot foto ikonik bersama patung robot raksasa dari suku cadang daur ulang. Keseruan tanpa rencana.</p>
                         </div>
                     </div>
 
                     <!-- dok10.jpg -->
-                    <div class="gallery-item gi-12" data-aos="fade-up">
-                        <img src="dok10.jpg" alt="Keluarga Pak Mandor">
-                        <div class="gallery-overlay">
-                            <span>10 / Anggota Komunitas</span>
-                            <h4>Keluarga Besar Pak Mandor</h4>
-                            <p>Potret kebersamaan seluruh kru aktif komunitas. Tali silaturahmi yang erat akan terus terjaga.</p>
+                    <div class="swiper-slide" onclick="openLightbox('dok10.jpg', '10 / GOLDEN HOUR', 'Riding Senja Melintasi Pasupati', 'Momen paling sinematik saat melintasi jalan layang ikonik Pasupati di bawah siraman cahaya sunset keemasan kota Bandung.')">
+                        <div class="gallery-card-img">
+                            <img src="dok10.jpg" alt="Riding Senja Melintasi Pasupati" loading="lazy">
+                        </div>
+                        <div class="gallery-card-content">
+                            <span class="gallery-card-badge">10 / GOLDEN HOUR</span>
+                            <h3 class="gallery-card-title">Riding Senja di Pasupati</h3>
+                            <p class="gallery-card-desc">Momen paling sinematik melintasi jalan layang Pasupati di bawah siraman cahaya sunset keemasan.</p>
                         </div>
                     </div>
                 </div>
+
+                <div class="swiper-pagination"></div>
+            </div>
+
+            <div class="gallery-nav-row">
+                <button class="swiper-nav-btn" id="gallery-prev" aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
+                <button class="swiper-nav-btn" id="gallery-next" aria-label="Next"><i class="bi bi-chevron-right"></i></button>
             </div>
         </section>
 
-        <!-- THE CREW TIM KELOMPOK (COLLABORATIVE DIVISION ONLY) -->
-        <section id="team">
-            <div class="container">
-                <div class="section-header" data-aos="fade-down">
-                    <span>The Crew Behind</span>
-                    <h2>Struktur Divisi <span>Komunitas</span></h2>
+        <!-- THE CREW DIVISIONS -->
+        <section id="crew" class="section-container" style="border-top: 1px solid var(--border-card);">
+            <div class="section-heading-block">
+                <span class="section-eyebrow">STRUKTUR KOMUNITAS</span>
+                <h2 class="section-main-title">THE CREW DIVISIONS</h2>
+            </div>
+
+            <div class="divisions-grid">
+                <div class="division-card">
+                    <div class="div-icon"><i class="bi bi-compass"></i></div>
+                    <h3>Road Captain & Touring</h3>
+                    <p>Memimpin barisan saat konvoi (RC & Sweeper), menyusun rute perjalanan aman, dan memastikan seluruh anggota berkendara tertib.</p>
                 </div>
 
-                <div class="crew-intro" data-aos="fade-up">
-                    <p>Komunitas Mandor Kitchen dikelola secara terstruktur dan santai oleh berbagai divisi internal untuk memastikan seluruh kegiatan kumpul, dokumentasi, dan jalinan relasi kampus berjalan lancar.</p>
+                <div class="division-card">
+                    <div class="div-icon"><i class="bi bi-camera-reels"></i></div>
+                    <h3>Media & Sinematografi</h3>
+                    <p>Menangkap rolling shot dinamis di jalanan, kurasi konten foto & video estetis, serta mengelola arsip digital komunitas.</p>
                 </div>
 
-                <!-- Division Grid -->
-                <div class="divisions-grid" data-aos="fade-up" data-aos-delay="100">
-                    <div class="division-card">
-                        <div class="div-icon"><i class="bi bi-fire"></i></div>
-                        <h3>Kegiatan & Acara</h3>
-                        <p>Mengatur jadwal sesi kumpul rutin (gathering), merancang konsep menu kuliner yang akan dieksplorasi bersama, dan mengelola basecamp.</p>
-                    </div>
-                    <div class="division-card">
-                        <div class="div-icon"><i class="bi bi-palette-fill"></i></div>
-                        <h3>Kreatif & Dokumentasi</h3>
-                        <p>Mengabadikan setiap momen kebersamaan lewat foto/video, mengelola visual galeri website, serta merancang konsep fisik stand event.</p>
-                    </div>
-                    <div class="division-card">
-                        <div class="div-icon"><i class="bi bi-megaphone-fill"></i></div>
-                        <h3>Hubungan Masyarakat</h3>
-                        <p>Mengelola publikasi digital akun Instagram resmi, mengurus admin pesan WhatsApp, serta mengoordinasi kolaborasi antar-komunitas.</p>
-                    </div>
-                    <div class="division-card">
-                        <div class="div-icon"><i class="bi bi-truck"></i></div>
-                        <h3>Logistik & Perlengkapan</h3>
-                        <p>Menyiapkan ketersediaan bahan pembuatan menu kumpul, merawat inventaris peralatan seduh kopi, dan mempersiapkan kebutuhan acara.</p>
-                    </div>
+                <div class="division-card">
+                    <div class="div-icon"><i class="bi bi-globe2"></i></div>
+                    <h3>Humas & Silaturahmi</h3>
+                    <p>Menjalin komunikasi dengan komunitas motor kampus lain, koordinasi izin kegiatan eksternal, dan menyambut anggota baru.</p>
+                </div>
+
+                <div class="division-card">
+                    <div class="div-icon"><i class="bi bi-tools"></i></div>
+                    <h3>Teknis & Keselamatan</h3>
+                    <p>Memastikan safety check kelayakan motor sebelum riding jauh, kesiapan tool kit darurat, dan penanganan kendala teknis.</p>
                 </div>
             </div>
         </section>
 
-        <!-- SOCIAL CONNECT HUB -->
-        <section id="connect">
-            <div class="container">
-                <div class="section-header" data-aos="fade-down">
-                    <span>Stay Connected</span>
-                    <h2>Tautan Resmi <span>Hub Mandor</span></h2>
-                </div>
+        <!-- Stage 6: Prospect / Join Us (90% - 100%) -->
+        <section id="prospect" class="section-container" style="border-top: 1px solid var(--border-card);">
+            <div class="section-heading-block">
+                <span class="section-eyebrow">BECOME A PROSPECT</span>
+                <h2 class="section-main-title">JOIN THE PACK</h2>
+                <p style="color: var(--text-secondary); margin-top: 12px; font-size: 0.98rem;">Terbuka untuk mahasiswa Telkom University pecinta roda dua. Mari jalin persaudaraan di atas aspal.</p>
+            </div>
 
-                <div class="connect-grid">
-                    <!-- Basecamp Google Maps -->
-                    <div class="connect-card" data-aos="fade-up" data-aos-delay="100">
-                        <div class="connect-icon"><i class="bi bi-geo-alt-fill"></i></div>
-                        <h3>Kampus Telkom University</h3>
-                        <p>Bandung, Jawa Barat. Pusat tempat berkumpul, belajar, dan berkreasi tim Mandor Kitchen.</p>
-                        <a href="https://maps.app.goo.gl/yB9Szj77yx2RWXoR6" target="_blank" class="connect-btn">
-                            Google Maps <i class="bi bi-arrow-up-right"></i>
-                        </a>
+            <div class="prospect-grid">
+                <a href="https://maps.app.goo.gl/yB9Szj77yx2RWXoR6" target="_blank" class="prospect-card">
+                    <div>
+                        <div class="prospect-icon"><i class="bi bi-geo-alt"></i></div>
+                        <h3>BASECAMP RESMI</h3>
+                        <p>Kampus Telkom University, Bandung, Jawa Barat. Titik kumpul utama sebelum memulai setiap perjalanan roda dua.</p>
                     </div>
+                    <span class="prospect-btn-link">
+                        Buka Google Maps <i class="bi bi-arrow-up-right"></i>
+                    </span>
+                </a>
 
-                    <!-- Instagram Link -->
-                    <div class="connect-card" data-aos="fade-up" data-aos-delay="200">
-                        <div class="connect-icon"><i class="bi bi-instagram"></i></div>
-                        <h3>Instagram Resmi</h3>
-                        <p>Lihat feed visual kami, sorotan cerita, serta testimonial dari mahasiswa penikmat produk Pak Mandor.</p>
-                        <a href="https://www.instagram.com/_pakmandor/" target="_blank" class="connect-btn">
-                            @_pakmandor <i class="bi bi-arrow-up-right"></i>
-                        </a>
+                <a href="https://www.instagram.com/_pakmandor/" target="_blank" class="prospect-card">
+                    <div>
+                        <div class="prospect-icon"><i class="bi bi-instagram"></i></div>
+                        <h3>INSTAGRAM OFFICIAL</h3>
+                        <p>Ikuti update jadwal sunmori mingguan, reels sinematik rolling shot, dan dokumentasi terbaru kami.</p>
                     </div>
+                    <span class="prospect-btn-link">
+                        Kunjungi @_pakmandor <i class="bi bi-arrow-up-right"></i>
+                    </span>
+                </a>
 
-                    <!-- Whatsapp Link -->
-                    <div class="connect-card" data-aos="fade-up" data-aos-delay="300">
-                        <div class="connect-icon"><i class="bi bi-whatsapp"></i></div>
-                        <h3>Hubungi Tim Kami</h3>
-                        <p>Apakah Anda ingin berdiskusi mengenai proyek ini, berkolaborasi dengan UKM kami, atau sekadar bertanya-tanya?</p>
-                        <a href="https://api.whatsapp.com/send/?phone=6281343139894" target="_blank" class="connect-btn">
-                            WhatsApp Admin <i class="bi bi-arrow-up-right"></i>
-                        </a>
+                <a href="https://api.whatsapp.com/send/?phone=6281343139894" target="_blank" class="prospect-card">
+                    <div>
+                        <div class="prospect-icon"><i class="bi bi-whatsapp"></i></div>
+                        <h3>WHATSAPP ADMIN</h3>
+                        <p>Punya pertanyaan seputar keanggotaan, kolaborasi kegiatan, atau ingin ikut riding perdana? Hubungi admin.</p>
                     </div>
-                </div>
+                    <span class="prospect-btn-link">
+                        Hubungi WhatsApp <i class="bi bi-arrow-up-right"></i>
+                    </span>
+                </a>
             </div>
         </section>
-    </main>
+    </div>
 
-    <!-- INTERACTIVE FLOATING MUSIC PLAYER (SPOTIFY-THEMED CUSTOM PLAYER) -->
-    <div id="music-widget-container">
-        <!-- Collapsed circular button -->
-        <div id="music-toggle" title="Open Spotify Player">
-            <i class="bi bi-spotify" id="music-toggle-icon" style="color: #000; font-size: 1.4rem;"></i>
-            <div class="music-wave-bars" id="music-wave-toggle">
-                <span></span>
-                <span></span>
-                <span></span>
+    <!-- ====================================================================
+         5. LIGHTBOX MODAL
+         ==================================================================== -->
+    <div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox(event)">
+        <div class="lightbox-box" onclick="event.stopPropagation()">
+            <button class="lightbox-close" onclick="closeLightbox()"><i class="bi bi-x-lg"></i></button>
+            <div class="lightbox-img-wrap">
+                <img id="lightboxImg" src="" alt="Preview">
             </div>
-        </div>
-        
-        <!-- Expanded player drawer -->
-        <div id="music-player-drawer">
-            <button id="music-close" title="Close Player"><i class="bi bi-x-lg"></i></button>
-            <div class="music-player-content">
-                <!-- Cover Art -->
-                <div class="music-cover-container">
-                    <img id="player-cover-art" src="https://img.youtube.com/vi/5k4llr0of_k/hqdefault.jpg" alt="Cover Art">
-                </div>
-                <!-- Track Details -->
-                <div class="music-track-info">
-                    <span class="music-track-title" id="player-track-title">Loading Track...</span>
-                    <span class="music-track-artist" id="player-track-artist">Ndarboy Genk</span>
-                </div>
-                <!-- Interactive Progress Bar -->
-                <div class="music-progress-container" id="progress-container">
-                    <div class="music-progress-track">
-                        <div class="music-progress-bar" id="progress-bar"></div>
-                    </div>
-                    <div class="music-time-info">
-                        <span id="current-time">0:00</span>
-                        <span id="total-duration">0:00</span>
-                    </div>
-                </div>
-                <!-- Controls -->
-                <div class="music-controls">
-                    <button class="music-btn" id="music-prev" title="Previous"><i class="bi bi-skip-start-fill"></i></button>
-                    <button class="music-btn play-btn" id="music-play" title="Play/Pause"><i class="bi bi-play-fill" id="music-play-icon"></i></button>
-                    <button class="music-btn" id="music-next" title="Next"><i class="bi bi-skip-end-fill"></i></button>
-                </div>
-                <!-- Mini Visualizer Wave -->
-                <div class="music-wave-visualizer" id="music-visualizer">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
+            <div class="lightbox-info">
+                <span class="gallery-card-badge" id="lightboxBadge"></span>
+                <h3 class="gallery-card-title" id="lightboxTitle" style="font-size: 1.6rem; margin-bottom: 8px;"></h3>
+                <p class="gallery-card-desc" id="lightboxDesc"></p>
             </div>
         </div>
     </div>
 
-    <!-- Hidden YouTube Player Container (used by API) -->
-    <div id="youtube-player-element" style="position: absolute; width: 10px; height: 10px; opacity: 0.001; pointer-events: none; z-index: -100; left: 0; top: 0;"></div>
-
-    <!-- PRESET MINIMAL FOOTER -->
+    <!-- ====================================================================
+         6. FOOTER
+         ==================================================================== -->
     <footer>
-        <div class="container">
-            <div class="footer-logo">PAK <span>MANDOR</span></div>
-            <p class="footer-desc">Portofolio digital kelompok mahasiswa pecinta kuliner kreatif Telkom University. Dirancang dengan visual modern untuk menyimpan arsip karya kebersamaan kami.</p>
-            <div class="footer-socials">
-                <a href="https://maps.app.goo.gl/yB9Szj77yx2RWXoR6" target="_blank" class="social-link" title="Lokasi Kampus"><i class="bi bi-geo-alt-fill"></i></a>
-                <a href="https://www.instagram.com/_pakmandor/" target="_blank" class="social-link" title="Instagram"><i class="bi bi-instagram"></i></a>
-                <a href="https://api.whatsapp.com/send/?phone=6281343139894" target="_blank" class="social-link" title="WhatsApp Admin"><i class="bi bi-whatsapp"></i></a>
-            </div>
-            <span class="footer-copy">© 2026 PAK MANDOR - BANDUNG DIVISION. OFFICIAL COMMUNITY ARCHIVE.</span>
-        </div>
+        <div class="footer-logo">PAK MANDOR</div>
+        <p class="footer-desc">Komunitas motor & circle riding mahasiswa Telkom University Bandung. Ruang persaudaraan roda dua, keselamatan berkendara, dan arsip kenangan tak terlupakan.</p>
+        <span class="footer-copy">© 2026 PAK MANDOR • TELKOM UNIVERSITY. ALL RIGHTS RESERVED.</span>
     </footer>
 
-    <!-- Core Scripting Integrations -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- ====================================================================
+         7. SCRIPTS: THREE.JS, LENIS, GSAP, SCROLLTRIGGER & SWIPER
+         ==================================================================== -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
     <script>
-        // Init Scrollspy & Animations
-        AOS.init({ 
-            once: true, 
-            duration: 800, 
-            offset: 80 
-        });
 
-        // 1. CYBERPUNK LOADING HANDLER
-        const bootProgressBar = document.getElementById('boot-progress');
-        const consoleLog = document.getElementById('console-log');
-        const loadingOverlay = document.getElementById('loading-overlay');
-        
-        const logs = [
-            "Initializing secure handshake...",
-            "Loading portfolio media assets...",
-            "Syncing members database...",
-            "Styling grid matrices...",
-            "Rendering visual components...",
-            "System Online. Welcome, Boss."
-        ];
+(function () {
+    'use strict';
 
-        let currentPercent = 0;
-        let consoleIndex = 0;
+    // 1. Lenis Smooth Scroll
+    const lenis = new Lenis({
+        duration: 1.2,
+        smoothWheel: true,
+        wheelMultiplier: 1.0,
+        touchMultiplier: 1.5
+    });
 
-        function runLoader() {
-            const bootInterval = setInterval(() => {
-                // Boost speed significantly to avoid user impatience
-                currentPercent += Math.floor(Math.random() * 12) + 8;
-                if (currentPercent >= 100) {
-                    currentPercent = 100;
-                    clearInterval(bootInterval);
-                    bootProgressBar.style.width = '100%';
-                    consoleLog.innerHTML = `<span class="accent">> </span>${logs[logs.length - 1]}`;
-                    
-                    setTimeout(() => {
-                        loadingOverlay.classList.add('hide');
-                        // Auto-expand Music widget only on desktop screens on load
-                        if (window.innerWidth > 768) {
-                            const musicWidget = document.getElementById('music-widget-container');
-                            if (musicWidget) musicWidget.classList.add('expanded');
-                        }
-                    }, 150);
+    function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
 
-                    setTimeout(() => {
-                        loadingOverlay.style.display = 'none';
-                    }, 750);
-                } else {
-                    bootProgressBar.style.width = currentPercent + '%';
-                    const triggerStep = Math.floor(100 / logs.length);
-                    const currentLogIndex = Math.min(Math.floor(currentPercent / triggerStep), logs.length - 1);
-                    if (currentLogIndex !== consoleIndex) {
-                        consoleIndex = currentLogIndex;
-                        consoleLog.innerHTML = `<span class="accent">> </span>${logs[consoleIndex]}`;
-                    }
-                }
-            }, 20);
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => {
+        lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+
+    // 2. Preloader Dismissal
+    const preloader = document.getElementById('preloader');
+    const loaderFill = document.getElementById('loaderFill');
+    const loaderCount = document.getElementById('loaderCount');
+
+    let loadProgress = 0;
+    const loadInterval = setInterval(() => {
+        loadProgress += 25;
+        if (loadProgress > 100) loadProgress = 100;
+        if (loaderFill) loaderFill.style.width = loadProgress + '%';
+        if (loaderCount) loaderCount.textContent = loadProgress + '%';
+        if (loadProgress >= 100) {
+            clearInterval(loadInterval);
+            setTimeout(() => {
+                if (preloader) preloader.classList.add('loaded');
+            }, 250);
         }
-        window.addEventListener('load', runLoader);
+    }, 40);
 
-        // 2. MOUSE TRACKING Spotlight Spotlight Effect
-        document.addEventListener('mousemove', e => {
-            const x = (e.clientX / window.innerWidth) * 100;
-            const y = (e.clientY / window.innerHeight) * 100;
-            document.body.style.setProperty('--mouse-x', `${x}%`);
-            document.body.style.setProperty('--mouse-y', `${y}%`);
-        });
+    // 3. Three.js 3D WebGL Canvas Engine
+    const canvas = document.getElementById('webgl-canvas');
+    if (!canvas) return;
 
-        // 3. NAVBAR INTERACTIVE DIGITAL CLOCK
-        function runClock() {
-            const now = new Date();
-            let hours = now.getHours().toString().padStart(2, '0');
-            let minutes = now.getMinutes().toString().padStart(2, '0');
-            let seconds = now.getSeconds().toString().padStart(2, '0');
-            document.getElementById('clock-display').innerHTML = `${hours}:${minutes}<span style="opacity: 0.45; font-size: 0.75rem;">:${seconds}</span>`;
-            setTimeout(runClock, 1000);
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x08080a, 0.045);
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0.55, 5.4);
+
+    const renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.35;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // Studio Lighting
+    const ambientLight = new THREE.AmbientLight(0x18181c, 2.2);
+    scene.add(ambientLight);
+
+    const topSoftbox = new THREE.DirectionalLight(0xffffff, 3.4);
+    topSoftbox.position.set(0, 8, 2);
+    topSoftbox.castShadow = true;
+    scene.add(topSoftbox);
+
+    const frontFill = new THREE.PointLight(0xddeeff, 2.8, 18);
+    frontFill.position.set(0, 2.2, 5);
+    scene.add(frontFill);
+
+    const sideRimLeft = new THREE.DirectionalLight(0xb0b8c8, 2.4);
+    sideRimLeft.position.set(-6, 3, -1);
+    scene.add(sideRimLeft);
+
+    const sideRimRight = new THREE.DirectionalLight(0xd8d8e0, 2.4);
+    sideRimRight.position.set(6, 3, -1);
+    scene.add(sideRimRight);
+
+// ====================================================================
+    // KAWASAKI NINJA H2 HYPERBIKE — HIGH-END PROCEDURAL 3D ASSET
+    // ====================================================================
+
+    // High-End Automotive & Racing Materials
+    const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0x0e1013,
+        metalness: 0.94,
+        roughness: 0.12,
+    });
+
+    // Signature Kawasaki Candy Lime Green (Trellis Frame & Accents)
+    const trellisMat = new THREE.MeshStandardMaterial({
+        color: 0x16e616,
+        metalness: 0.52,
+        roughness: 0.24,
+        emissive: 0x053305,
+    });
+
+    const greenAccentMat = new THREE.MeshStandardMaterial({
+        color: 0x00ff3c,
+        metalness: 0.40,
+        roughness: 0.28,
+        emissive: 0x00440e,
+    });
+
+    // Matte Carbon Fiber (Winglets, Huggers, Fairing Ducts)
+    const carbonMat = new THREE.MeshStandardMaterial({
+        color: 0x121316,
+        metalness: 0.55,
+        roughness: 0.42,
+    });
+
+    // High-Grip Superbike Tire Rubber (Low-Profile Sport Profile)
+    const tireMat = new THREE.MeshStandardMaterial({
+        color: 0x141416,
+        metalness: 0.05,
+        roughness: 0.82,
+    });
+
+    // Machined Gloss Black Star Alloy Wheels
+    const rimMat = new THREE.MeshStandardMaterial({
+        color: 0x09090b,
+        metalness: 0.94,
+        roughness: 0.15,
+    });
+
+    // Polished Billet Aluminum / Mirror Chrome
+    const chromeMat = new THREE.MeshStandardMaterial({
+        color: 0xf2f4f8,
+        metalness: 0.98,
+        roughness: 0.06,
+    });
+
+    // Heat-Treated Iridescent Titanium (Headers & Megaphone Silencer)
+    const titaniumMat = new THREE.MeshStandardMaterial({
+        color: 0x928ab4,
+        metalness: 0.92,
+        roughness: 0.20,
+    });
+
+    // Ohlins Factory Racing Gold (Inverted Forks & Shock Reservoir)
+    const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xd8ab2e,
+        metalness: 0.88,
+        roughness: 0.18,
+    });
+
+    // Supercharger Impeller Housing & Brembo Caliper Red
+    const redAccentMat = new THREE.MeshStandardMaterial({
+        color: 0xea1a1a,
+        metalness: 0.85,
+        roughness: 0.22,
+    });
+
+    // Slanted LED Projector Headlights (Ice-Blue Angel Glow)
+    const headlightMat = new THREE.MeshBasicMaterial({
+        color: 0xddf4ff,
+    });
+
+    // Razor-Thin Vertical LED Taillights (Crimson Red)
+    const taillightMat = new THREE.MeshBasicMaterial({
+        color: 0xff121e,
+    });
+
+    // Aerodynamic Smoked Double-Bubble Windscreen
+    const windscreenMat = new THREE.MeshStandardMaterial({
+        color: 0x06060a,
+        metalness: 0.25,
+        roughness: 0.08,
+        transparent: true,
+        opacity: 0.78,
+    });
+
+    // Glowing Digital TFT Dashboard Screen
+    const tftMat = new THREE.MeshBasicMaterial({
+        color: 0x00f0ff,
+    });
+
+    // ====================================================================
+    // CRAFT KAWASAKI NINJA H2 VEHICLE (PRECISION MOTORCYCLE HIERARCHY)
+    // ====================================================================
+    const bikeGroup = new THREE.Group();
+    scene.add(bikeGroup);
+
+    // --------------------------------------------------------------------
+    // A. FRONT WHEEL ASSEMBLY (R17 120/70 Superbike Sport Profile)
+    // --------------------------------------------------------------------
+    const frontWheelGroup = new THREE.Group();
+    frontWheelGroup.position.set(0, -0.25, 1.32);
+
+    // Rotating sub-group for wheel rolling animation along horizontal X axle
+    const frontWheelRotator = new THREE.Group();
+    frontWheelGroup.add(frontWheelRotator);
+
+    // 1. Realistic Curved Sport Tire Profile (Lathe geometry in YZ plane)
+    const frontTirePts = [
+        new THREE.Vector2(0.44, -0.068),
+        new THREE.Vector2(0.48, -0.082),
+        new THREE.Vector2(0.55, -0.086),
+        new THREE.Vector2(0.59, -0.062),
+        new THREE.Vector2(0.62, 0.000),
+        new THREE.Vector2(0.59, 0.062),
+        new THREE.Vector2(0.55, 0.086),
+        new THREE.Vector2(0.48, 0.082),
+        new THREE.Vector2(0.44, 0.068)
+    ];
+    const frontTireGeo = new THREE.LatheGeometry(frontTirePts, 40);
+    frontTireGeo.rotateZ(Math.PI / 2);
+    const frontTire = new THREE.Mesh(frontTireGeo, tireMat);
+    frontTire.castShadow = true;
+    frontWheelRotator.add(frontTire);
+
+    // 2. Machined Wheel Rim Barrel & Kawasaki Green Rim Tape Stripes
+    const frontRimBarrelGeo = new THREE.CylinderGeometry(0.44, 0.44, 0.125, 32, 1, true);
+    frontRimBarrelGeo.rotateZ(Math.PI / 2);
+    const frontRimBarrel = new THREE.Mesh(frontRimBarrelGeo, rimMat);
+    frontWheelRotator.add(frontRimBarrel);
+
+    [-0.063, 0.063].forEach(xPos => {
+        const lipGeo = new THREE.TorusGeometry(0.444, 0.012, 12, 36);
+        lipGeo.rotateY(Math.PI / 2);
+        const lip = new THREE.Mesh(lipGeo, rimMat);
+        lip.position.x = xPos;
+        frontWheelRotator.add(lip);
+
+        const stripeGeo = new THREE.TorusGeometry(0.446, 0.005, 8, 36);
+        stripeGeo.rotateY(Math.PI / 2);
+        const stripe = new THREE.Mesh(stripeGeo, greenAccentMat);
+        stripe.position.x = xPos > 0 ? xPos + 0.002 : xPos - 0.002;
+        frontWheelRotator.add(stripe);
+    });
+
+    // 3. Central Machined Hub
+    const frontHubGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.13, 20);
+    frontHubGeo.rotateZ(Math.PI / 2);
+    const frontHub = new THREE.Mesh(frontHubGeo, carbonMat);
+    frontWheelRotator.add(frontHub);
+
+    // 4. Ninja H2 Iconic 5-Star Turbine Alloy Spokes
+    for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * Math.PI * 2;
+        const spokeGroup = new THREE.Group();
+        spokeGroup.position.set(0, Math.sin(ang) * 0.265, Math.cos(ang) * 0.265);
+        spokeGroup.rotation.x = Math.PI / 2 - ang;
+        spokeGroup.rotation.y = 0.18; // Turbine blade slant
+
+        const mainSpoke = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.35, 0.038), rimMat);
+        spokeGroup.add(mainSpoke);
+
+        const edgeSpoke = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.35, 0.008), chromeMat);
+        edgeSpoke.position.z = 0.018;
+        spokeGroup.add(edgeSpoke);
+
+        frontWheelRotator.add(spokeGroup);
+    }
+
+    // 5. Dual 330mm Floating Brembo Brake Rotors
+    const bobbinGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.01, 10);
+    bobbinGeo.rotateZ(Math.PI / 2);
+
+    [-0.076, 0.076].forEach(xOffset => {
+        const rotorBladeGeo = new THREE.RingGeometry(0.23, 0.42, 36);
+        rotorBladeGeo.rotateY(Math.PI / 2);
+        const rotorBlade = new THREE.Mesh(rotorBladeGeo, chromeMat);
+        rotorBlade.position.x = xOffset;
+        frontWheelRotator.add(rotorBlade);
+
+        const carrierGeo = new THREE.RingGeometry(0.09, 0.22, 24);
+        carrierGeo.rotateY(Math.PI / 2);
+        const carrier = new THREE.Mesh(carrierGeo, carbonMat);
+        carrier.position.x = xOffset;
+        frontWheelRotator.add(carrier);
+
+        for (let b = 0; b < 8; b++) {
+            const bAng = (b / 8) * Math.PI * 2;
+            const bobbin = new THREE.Mesh(bobbinGeo, goldMat);
+            bobbin.position.set(xOffset, Math.sin(bAng) * 0.225, Math.cos(bAng) * 0.225);
+            frontWheelRotator.add(bobbin);
         }
-        runClock();
+    });
 
-        // 4. MOBILE NAV DRAWER INTERACTIVE TOGGLE
-        const navToggle = document.getElementById('navToggle');
-        const navLinksElement = document.getElementById('navLinks');
-        
-        navToggle.addEventListener('click', e => {
-            e.stopPropagation();
-            navLinksElement.classList.toggle('show');
+    // 6. Stationary Front Components: Dual Brembo Stylema Radial Calipers
+    [-0.082, 0.082].forEach(xOff => {
+        const caliperGroup = new THREE.Group();
+        caliperGroup.position.set(xOff, 0.08, -0.26);
+
+        const caliperBody = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.17, 0.095), carbonMat);
+        caliperGroup.add(caliperBody);
+
+        const bremboBadge = new THREE.Mesh(new THREE.BoxGeometry(0.067, 0.05, 0.04), redAccentMat);
+        bremboBadge.position.set(xOff > 0 ? 0.002 : -0.002, 0, 0);
+        caliperGroup.add(bremboBadge);
+
+        frontWheelGroup.add(caliperGroup);
+    });
+
+    const frontAxleGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.22, 16);
+    frontAxleGeo.rotateZ(Math.PI / 2);
+    const frontAxle = new THREE.Mesh(frontAxleGeo, chromeMat);
+    frontWheelGroup.add(frontAxle);
+
+    bikeGroup.add(frontWheelGroup);
+
+    // --------------------------------------------------------------------
+    // B. REAR WHEEL ASSEMBLY & ICONIC SINGLE-SIDED SWINGARM
+    // --------------------------------------------------------------------
+    const rearWheelGroup = new THREE.Group();
+    rearWheelGroup.position.set(0, -0.25, -1.30);
+
+    const rearWheelRotator = new THREE.Group();
+    rearWheelGroup.add(rearWheelRotator);
+
+    // 1. Massive 200/55 ZR17 Fat Superbike Rear Tire
+    const rearTirePts = [
+        new THREE.Vector2(0.42, -0.135),
+        new THREE.Vector2(0.47, -0.158),
+        new THREE.Vector2(0.56, -0.162),
+        new THREE.Vector2(0.61, -0.108),
+        new THREE.Vector2(0.635, 0.000),
+        new THREE.Vector2(0.61, 0.108),
+        new THREE.Vector2(0.56, 0.162),
+        new THREE.Vector2(0.47, 0.158),
+        new THREE.Vector2(0.42, 0.135)
+    ];
+    const rearTireGeo = new THREE.LatheGeometry(rearTirePts, 40);
+    rearTireGeo.rotateZ(Math.PI / 2);
+    const rearTire = new THREE.Mesh(rearTireGeo, tireMat);
+    rearTire.castShadow = true;
+    rearWheelRotator.add(rearTire);
+
+    // 2. Wide Rear Rim Barrel & Green Tape Lips
+    const rearRimBarrelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.24, 32, 1, true);
+    rearRimBarrelGeo.rotateZ(Math.PI / 2);
+    const rearRimBarrel = new THREE.Mesh(rearRimBarrelGeo, rimMat);
+    rearWheelRotator.add(rearRimBarrel);
+
+    [-0.12, 0.12].forEach(xPos => {
+        const lipGeo = new THREE.TorusGeometry(0.424, 0.014, 12, 36);
+        lipGeo.rotateY(Math.PI / 2);
+        const lip = new THREE.Mesh(lipGeo, rimMat);
+        lip.position.x = xPos;
+        rearWheelRotator.add(lip);
+
+        const stripeGeo = new THREE.TorusGeometry(0.426, 0.005, 8, 36);
+        stripeGeo.rotateY(Math.PI / 2);
+        const stripe = new THREE.Mesh(stripeGeo, greenAccentMat);
+        stripe.position.x = xPos > 0 ? xPos + 0.002 : xPos - 0.002;
+        rearWheelRotator.add(stripe);
+    });
+
+    // 3. 5-Star Turbine Spokes (Offset to display open rim on right side)
+    for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * Math.PI * 2;
+        const spokeGroup = new THREE.Group();
+        spokeGroup.position.set(0.03, Math.sin(ang) * 0.25, Math.cos(ang) * 0.25);
+        spokeGroup.rotation.x = Math.PI / 2 - ang;
+        spokeGroup.rotation.y = 0.22;
+
+        const mainSpoke = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.34, 0.045), rimMat);
+        spokeGroup.add(mainSpoke);
+
+        const edgeSpoke = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.34, 0.01), chromeMat);
+        edgeSpoke.position.z = 0.022;
+        spokeGroup.add(edgeSpoke);
+
+        rearWheelRotator.add(spokeGroup);
+    }
+
+    // 4. Large Star Spindle Nut (Signature Ninja H2 exposed hub on right side!)
+    const centerNut = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 6).rotateZ(Math.PI / 2), chromeMat);
+    centerNut.position.x = 0.11;
+    rearWheelRotator.add(centerNut);
+
+    // 5. Inboard Rear Brake Rotor & Sprocket (Mounted on left side)
+    const rearRotorGeo = new THREE.RingGeometry(0.12, 0.28, 32);
+    rearRotorGeo.rotateY(Math.PI / 2);
+    const rearRotor = new THREE.Mesh(rearRotorGeo, chromeMat);
+    rearRotor.position.x = -0.115;
+    rearWheelRotator.add(rearRotor);
+
+    const rearSprocketGeo = new THREE.RingGeometry(0.14, 0.30, 32);
+    rearSprocketGeo.rotateY(Math.PI / 2);
+    const rearSprocket = new THREE.Mesh(rearSprocketGeo, carbonMat);
+    rearSprocket.position.x = -0.125;
+    rearWheelRotator.add(rearSprocket);
+
+    const rearChainGeo = new THREE.TorusGeometry(0.305, 0.016, 8, 36);
+    rearChainGeo.rotateY(Math.PI / 2);
+    const rearChain = new THREE.Mesh(rearChainGeo, goldMat);
+    rearChain.position.x = -0.125;
+    rearWheelRotator.add(rearChain);
+
+    // 6. Stationary: NINJA H2 ICONIC SINGLE-SIDED SWINGARM (Left side only!)
+    // The right side is completely unobstructed, revealing the star wheel!
+    const swingarmGroup = new THREE.Group();
+
+    const swingarmBeam = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.17, 1.05), carbonMat);
+    swingarmBeam.position.set(-0.16, 0.13, 0.50);
+    swingarmBeam.rotation.x = -0.26;
+    swingarmGroup.add(swingarmBeam);
+
+    const swingarmArch = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.11, 0.68), carbonMat);
+    swingarmArch.position.set(-0.16, 0.28, 0.58);
+    swingarmArch.rotation.x = 0.32;
+    swingarmGroup.add(swingarmArch);
+
+    const swingarmHub = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.08, 20).rotateZ(Math.PI / 2), carbonMat);
+    swingarmHub.position.set(-0.16, 0, 0);
+    swingarmGroup.add(swingarmHub);
+
+    rearWheelGroup.add(swingarmGroup);
+    bikeGroup.add(rearWheelGroup);
+
+    // --------------------------------------------------------------------
+    // C. INVERTED OHLINS FRONT FORKS & COCKPIT (Rake: 24.5 deg)
+    // --------------------------------------------------------------------
+    const forkGroup = new THREE.Group();
+    forkGroup.position.set(0, 0.22, 1.12);
+    forkGroup.rotation.x = -0.28;
+
+    [-0.165, 0.165].forEach(xOff => {
+        // Ohlins Gold Upper Tubes
+        const forkUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.85, 18), goldMat);
+        forkUpper.position.set(xOff, 0.35, 0);
+        forkGroup.add(forkUpper);
+
+        // Polished Mirror Chrome Lower Sliders
+        const forkLower = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.040, 0.75, 18), chromeMat);
+        forkLower.position.set(xOff, -0.25, 0);
+        forkGroup.add(forkLower);
+
+        // Axle mount lugs
+        const forkLug = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.10, 0.08), carbonMat);
+        forkLug.position.set(xOff, -0.60, 0.04);
+        forkGroup.add(forkLug);
+    });
+
+    // Upper & Lower Billet Triple Clamps
+    const upperClamp = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.065, 0.16), carbonMat);
+    upperClamp.position.set(0, 0.74, 0);
+    forkGroup.add(upperClamp);
+
+    const lowerClamp = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.08, 0.16), carbonMat);
+    lowerClamp.position.set(0, 0.22, 0);
+    forkGroup.add(lowerClamp);
+
+    // Carbon Fiber Front Fender / Mudguard
+    const fenderGeo = new THREE.CylinderGeometry(0.65, 0.65, 0.18, 20, 1, true, -Math.PI / 2.5, Math.PI / 1.5);
+    fenderGeo.rotateZ(Math.PI / 2);
+    const fender = new THREE.Mesh(fenderGeo, carbonMat);
+    fender.position.set(0, -0.47, 0.20);
+    forkGroup.add(fender);
+
+    // Clip-on Racing Handlebars
+    [-0.26, 0.26].forEach((xOff, idx) => {
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.35, 12), carbonMat);
+        bar.position.set(xOff, 0.72, 0.08);
+        bar.rotation.z = idx === 0 ? 1.35 : -1.35;
+        bar.rotation.y = idx === 0 ? -0.25 : 0.25;
+        forkGroup.add(bar);
+
+        const lever = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.02, 0.16), chromeMat);
+        lever.position.set(idx === 0 ? xOff - 0.12 : xOff + 0.12, 0.71, 0.18);
+        lever.rotation.y = idx === 0 ? 0.35 : -0.35;
+        forkGroup.add(lever);
+
+        const res = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.022, 0.04, 12), redAccentMat);
+        res.position.set(idx === 0 ? xOff - 0.08 : xOff + 0.08, 0.78, 0.12);
+        forkGroup.add(res);
+    });
+
+    // Digital TFT Dashboard Cluster
+    const tftCluster = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.04), carbonMat);
+    tftCluster.position.set(0, 0.78, -0.06);
+    tftCluster.rotation.x = -0.55;
+    forkGroup.add(tftCluster);
+
+    const tftScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.075), tftMat);
+    tftScreen.position.set(0, 0.785, -0.04);
+    tftScreen.rotation.x = -0.55;
+    forkGroup.add(tftScreen);
+
+    // Aerodynamic Wing Mirrors with Red Accents
+    [-0.36, 0.36].forEach((xOff, idx) => {
+        const mirrorStem = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.18, 0.04), carbonMat);
+        mirrorStem.position.set(xOff, 0.88, -0.06);
+        mirrorStem.rotation.z = idx === 0 ? 0.8 : -0.8;
+        forkGroup.add(mirrorStem);
+
+        const mirrorWing = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.08), carbonMat);
+        mirrorWing.position.set(idx === 0 ? xOff - 0.09 : xOff + 0.09, 0.95, -0.06);
+        forkGroup.add(mirrorWing);
+
+        const mirrorTurnLED = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.012, 0.01), redAccentMat);
+        mirrorTurnLED.position.set(idx === 0 ? xOff - 0.09 : xOff + 0.09, 0.95, -0.02);
+        forkGroup.add(mirrorTurnLED);
+    });
+
+    bikeGroup.add(forkGroup);
+
+    // --------------------------------------------------------------------
+    // D. CHASSIS, TRELLIS FRAME, ENGINE, SUPERCHARGER, BODY & FAIRINGS
+    // --------------------------------------------------------------------
+    const bodyGroup = new THREE.Group();
+
+    // 1. KAWASAKI CANDY LIME GREEN TRELLIS FRAME (Signature H2 Feature!)
+    const frameGroup = new THREE.Group();
+    [-0.22, 0.22].forEach(xOff => {
+        const tube1 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.78, 10), trellisMat);
+        tube1.position.set(xOff, 0.46, 0.38);
+        tube1.rotation.x = -0.65;
+        frameGroup.add(tube1);
+
+        const tube2 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.65, 10), trellisMat);
+        tube2.position.set(xOff, 0.32, 0.12);
+        tube2.rotation.x = 0.55;
+        frameGroup.add(tube2);
+
+        const tube3 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.72, 10), trellisMat);
+        tube3.position.set(xOff, 0.22, -0.15);
+        tube3.rotation.x = -0.72;
+        frameGroup.add(tube3);
+
+        const tube4 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.55, 10), trellisMat);
+        tube4.position.set(xOff, 0.06, 0.05);
+        tube4.rotation.x = 0.32;
+        frameGroup.add(tube4);
+
+        [[0.46, 0.38], [0.32, 0.12], [0.22, -0.15], [0.06, 0.05]].forEach(([yP, zP]) => {
+            const nodeSphere = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), trellisMat);
+            nodeSphere.position.set(xOff, yP, zP);
+            frameGroup.add(nodeSphere);
         });
+    });
+    bodyGroup.add(frameGroup);
 
-        document.addEventListener('click', e => {
-            if (!navLinksElement.contains(e.target) && e.target !== navToggle) {
-                navLinksElement.classList.remove('show');
+    // 2. 998cc SUPERCHARGED INLINE-4 ENGINE BLOCK
+    const engineBlock = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.58), carbonMat);
+    engineBlock.position.set(0, 0.08, 0.12);
+    bodyGroup.add(engineBlock);
+
+    const cylinderBank = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.32), carbonMat);
+    cylinderBank.position.set(0, 0.24, 0.20);
+    cylinderBank.rotation.x = 0.35;
+    bodyGroup.add(cylinderBank);
+
+    const clutchCover = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.06, 20).rotateZ(Math.PI / 2), carbonMat);
+    clutchCover.position.set(0.22, -0.02, 0.05);
+    bodyGroup.add(clutchCover);
+
+    // CENTRIFUGAL SUPERCHARGER (Red Impeller Housing on Left Side!)
+    const supercharger = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.07, 24).rotateZ(Math.PI / 2), redAccentMat);
+    supercharger.position.set(-0.23, 0.15, -0.04);
+    bodyGroup.add(supercharger);
+
+    // Supercharger Ram-Air Induction Pipe
+    const scInductionPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.044, 0.78, 16), carbonMat);
+    scInductionPipe.position.set(-0.24, 0.36, 0.42);
+    scInductionPipe.rotation.x = 0.62;
+    scInductionPipe.rotation.y = 0.10;
+    bodyGroup.add(scInductionPipe);
+
+    // Curved Aluminum Radiator
+    const radiator = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.32, 0.06), carbonMat);
+    radiator.position.set(0, 0.18, 0.62);
+    radiator.rotation.x = -0.15;
+    bodyGroup.add(radiator);
+
+    // 3. 4-INTO-1 HEAT-TREATED TITANIUM EXHAUST SYSTEM
+    const exhaustGroup = new THREE.Group();
+    [-0.12, -0.04, 0.04, 0.12].forEach(xPipe => {
+        const header = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.46, 12), titaniumMat);
+        header.position.set(xPipe, 0.08, 0.48);
+        header.rotation.x = 0.45;
+        exhaustGroup.add(header);
+    });
+
+    const collector = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.38), titaniumMat);
+    collector.position.set(0.08, -0.15, 0.05);
+    exhaustGroup.add(collector);
+
+    const midPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.045, 0.65, 16), titaniumMat);
+    midPipe.position.set(0.24, -0.06, -0.35);
+    midPipe.rotation.x = 0.48;
+    midPipe.rotation.y = -0.12;
+    exhaustGroup.add(midPipe);
+
+    // Massive Angular Slash-Cut Megaphone Racing Silencer (Right Side!)
+    const silencer = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.06, 0.82, 16), titaniumMat);
+    silencer.position.set(0.30, 0.10, -0.78);
+    silencer.rotation.x = 0.42;
+    silencer.rotation.y = -0.10;
+    exhaustGroup.add(silencer);
+
+    const silencerEndCap = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.082, 0.18, 16), carbonMat);
+    silencerEndCap.position.set(0.33, 0.28, -1.14);
+    silencerEndCap.rotation.x = 0.42;
+    silencerEndCap.rotation.y = -0.10;
+    exhaustGroup.add(silencerEndCap);
+
+    [-0.025, 0.025].forEach(yTip => {
+        const outlet = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.08, 12), carbonMat);
+        outlet.position.set(0.33, 0.30 + yTip, -1.20);
+        outlet.rotation.x = 0.42;
+        exhaustGroup.add(outlet);
+    });
+    bodyGroup.add(exhaustGroup);
+
+    // 4. CHISELED FUEL TANK (Mirror Spark Black Metallic)
+    const tankGroup = new THREE.Group();
+    const tankMain = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.38, 0.88), bodyMat);
+    tankMain.position.set(0, 0.68, 0.22);
+    tankMain.rotation.x = -0.16;
+    tankGroup.add(tankMain);
+
+    [-0.26, 0.26].forEach((xKnee, idx) => {
+        const kneeIndent = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.55), carbonMat);
+        kneeIndent.position.set(xKnee, 0.66, 0.12);
+        kneeIndent.rotation.y = idx === 0 ? 0.12 : -0.12;
+        tankGroup.add(kneeIndent);
+    });
+
+    const fuelCap = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.02, 20), chromeMat);
+    fuelCap.position.set(0, 0.85, 0.32);
+    fuelCap.rotation.x = -0.16;
+    tankGroup.add(fuelCap);
+
+    const riverMark = new THREE.Mesh(new THREE.RingGeometry(0.02, 0.045, 16), greenAccentMat);
+    riverMark.position.set(0, 0.78, 0.58);
+    riverMark.rotation.x = 0.85;
+    tankGroup.add(riverMark);
+    bodyGroup.add(tankGroup);
+
+    // 5. SOLO RACING SEAT & HIGH FLOATING TAIL COWL
+    const seatPad = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.075, 0.42), carbonMat);
+    seatPad.position.set(0, 0.61, -0.30);
+    bodyGroup.add(seatPad);
+
+    const seatBumper = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.10), carbonMat);
+    seatBumper.position.set(0, 0.68, -0.48);
+    bodyGroup.add(seatBumper);
+
+    // Sharply Upswept Tail Cowl with Twin Air Tunnels
+    const tailCowl = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.20, 0.78), bodyMat);
+    tailCowl.position.set(0, 0.72, -0.80);
+    tailCowl.rotation.x = 0.24;
+    bodyGroup.add(tailCowl);
+
+    // H2 Twin Aero Tunnels (Under tail spoilers)
+    [-0.10, 0.10].forEach(xTun => {
+        const tunnelVent = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.065, 0.55), carbonMat);
+        tunnelVent.position.set(xTun, 0.68, -0.82);
+        tunnelVent.rotation.x = 0.24;
+        bodyGroup.add(tunnelVent);
+    });
+
+    // Razor-Thin Glowing Twin Vertical Slash LED Taillights
+    [-0.08, 0.08].forEach(xTail => {
+        const taillight = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.14, 0.03), taillightMat);
+        taillight.position.set(xTail, 0.78, -1.18);
+        taillight.rotation.x = 0.24;
+        bodyGroup.add(taillight);
+    });
+
+    // Under-Seat Ohlins Rear Mono-Shock
+    const shockSpring = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.32, 16), greenAccentMat);
+    shockSpring.position.set(0, 0.16, -0.42);
+    shockSpring.rotation.x = 0.75;
+    bodyGroup.add(shockSpring);
+
+    const shockRes = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.14, 16), goldMat);
+    shockRes.position.set(0.09, 0.22, -0.42);
+    bodyGroup.add(shockRes);
+
+    // 6. NINJA H2 RAM-AIR PREDATOR NOSE & BIPLANE WINGLETS
+    const noseGroup = new THREE.Group();
+
+    // Sharp Origami Nose Cone
+    const noseCone = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.80, 4), bodyMat);
+    noseCone.position.set(0, 0.74, 1.02);
+    noseCone.rotation.x = Math.PI / 2;
+    noseCone.rotation.y = Math.PI / 4;
+    noseGroup.add(noseCone);
+
+    // Central Ram Air Intake Scoop (Feeds supercharger)
+    const ramAirScoop = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.22), carbonMat);
+    ramAirScoop.position.set(0, 0.66, 1.20);
+    noseGroup.add(ramAirScoop);
+
+    const ramAirMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.08), carbonMat);
+    ramAirMesh.position.set(0, 0.66, 1.315);
+    noseGroup.add(ramAirMesh);
+
+    // Smoked Racing Bubble Windscreen
+    const screenGeo = new THREE.BoxGeometry(0.32, 0.42, 0.03);
+    screenGeo.rotateX(0.68);
+    const screen = new THREE.Mesh(screenGeo, windscreenMat);
+    screen.position.set(0, 1.02, 0.82);
+    noseGroup.add(screen);
+
+    // Menacing Slanted Dual LED Projector Headlights
+    [-0.14, 0.14].forEach((xHead, idx) => {
+        const projector = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.038, 0.05), headlightMat);
+        projector.position.set(xHead, 0.68, 1.24);
+        projector.rotation.z = idx === 0 ? -0.22 : 0.22;
+        noseGroup.add(projector);
+
+        const drlEyebrow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.012, 0.05), headlightMat);
+        drlEyebrow.position.set(xHead, 0.71, 1.23);
+        drlEyebrow.rotation.z = idx === 0 ? -0.22 : 0.22;
+        noseGroup.add(drlEyebrow);
+    });
+
+    // Projected High-Beam Spotlight on Floor
+    const headlightBeam = new THREE.SpotLight(0xccf0ff, 4.8, 18, Math.PI / 4.5, 0.4);
+    headlightBeam.position.set(0, 0.68, 1.28);
+    headlightBeam.target.position.set(0, -0.88, 8);
+    scene.add(headlightBeam.target);
+    noseGroup.add(headlightBeam);
+
+    // THE LEGENDARY NINJA H2 CARBON BIPLANE WINGLETS!
+    [-0.34, 0.34].forEach((xWing, idx) => {
+        const upperWing = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.024, 0.18), carbonMat);
+        upperWing.position.set(xWing, 0.65, 1.05);
+        upperWing.rotation.z = idx === 0 ? -0.15 : 0.15;
+        upperWing.rotation.y = idx === 0 ? 0.18 : -0.18;
+        noseGroup.add(upperWing);
+
+        const endplate = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.14, 0.20), carbonMat);
+        endplate.position.set(idx === 0 ? xWing - 0.12 : xWing + 0.12, 0.65, 1.05);
+        noseGroup.add(endplate);
+
+        const greenEdge = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.14, 0.015), greenAccentMat);
+        greenEdge.position.set(idx === 0 ? xWing - 0.12 : xWing + 0.12, 0.65, 1.15);
+        noseGroup.add(greenEdge);
+
+        const lowerStrafe = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.02, 0.14), carbonMat);
+        lowerStrafe.position.set(idx === 0 ? xWing + 0.04 : xWing - 0.04, 0.44, 0.85);
+        lowerStrafe.rotation.z = idx === 0 ? -0.20 : 0.20;
+        noseGroup.add(lowerStrafe);
+    });
+
+    // Side Fairing Ducting with Kawasaki Green Accent Line
+    [-0.26, 0.26].forEach((xFair, idx) => {
+        const sideFairing = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.65), bodyMat);
+        sideFairing.position.set(xFair, 0.38, 0.68);
+        sideFairing.rotation.y = idx === 0 ? 0.15 : -0.15;
+        noseGroup.add(sideFairing);
+
+        const greenStripe = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.025, 0.60), greenAccentMat);
+        greenStripe.position.set(xFair, 0.42, 0.68);
+        greenStripe.rotation.y = idx === 0 ? 0.15 : -0.15;
+        noseGroup.add(greenStripe);
+    });
+
+    bodyGroup.add(noseGroup);
+    bikeGroup.add(bodyGroup);
+
+    // E. Reflective Studio Floor
+    const floorGeo = new THREE.PlaneGeometry(50, 50);
+    floorGeo.rotateX(-Math.PI / 2);
+    const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x060608,
+        metalness: 0.85,
+        roughness: 0.35,
+    });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.position.y = -0.88;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const shadowDrop = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.6, 4.2),
+        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.65 })
+    );
+    shadowDrop.rotateX(-Math.PI / 2);
+    shadowDrop.position.y = -0.87;
+    scene.add(shadowDrop);
+
+    // 4. GSAP ScrollTrigger Integration across 500vh
+    let scrollProgress = 0;
+    let targetProgress = 0;
+    let mouseNormX = 0;
+    let mouseNormY = 0;
+
+    const container = document.getElementById('scrolly');
+    const progressBar = document.getElementById('hud-bottom-progress');
+
+    const pane1 = document.getElementById('pane-1');
+    const pane2 = document.getElementById('pane-2');
+    const pane3 = document.getElementById('pane-3');
+    const pane4 = document.getElementById('pane-4');
+
+    window.scrollyST = ScrollTrigger.create({
+        trigger: container,
+        start: 'top top',
+        end: '+=450%',
+        pin: true,
+        scrub: 0.5,
+        onUpdate: (self) => {
+            targetProgress = self.progress;
+
+            if (progressBar) {
+                progressBar.style.width = (targetProgress * 100) + '%';
             }
-        });
 
-        // 5. SCROLLSPY LINK AUTO ACCENT UPDATER
-        const sections = document.querySelectorAll("section");
-        const navLinks = document.querySelectorAll(".nav-link");
-
-        window.addEventListener("scroll", () => {
-            let current = "";
-            const offsetPos = window.scrollY + 160;
-
-            sections.forEach(section => {
-                const top = section.offsetTop;
-                if (offsetPos >= top) {
-                    current = section.getAttribute("id");
-                }
-            });
-
-            navLinks.forEach(link => {
-                link.classList.remove("active");
-                if (link.getAttribute("href") === `#${current}`) {
-                    link.classList.add("active");
-                }
-            });
-        });
-
-        // 6. YOUTUBE BACKEND MUSIC PLAYLIST LOGIC (SPOTIFY STYLE)
-        const playlist = [
-            { title: "Kicau Mania", artist: "Ndarboy Genk", id: "5k4llr0of_k", cover: "https://img.youtube.com/vi/5k4llr0of_k/hqdefault.jpg" },
-            { title: "Disarankan di Bandung", artist: "Dongker & Jason Ranti", id: "rZAte5S3M7s", cover: "https://img.youtube.com/vi/rZAte5S3M7s/hqdefault.jpg" },
-            { title: "Kota Ini Tak Sama Tanpamu", artist: "Nadhif Basalamah", id: "grp6FCnioMM", cover: "https://img.youtube.com/vi/grp6FCnioMM/hqdefault.jpg" },
-            { title: "Hitamku", artist: "Andra and The BackBone", id: "QJm_4_s1D8M", cover: "https://img.youtube.com/vi/QJm_4_s1D8M/hqdefault.jpg" },
-            { title: "Aku Milikmu", artist: "Dewa 19", id: "-hSuiNopzqQ", cover: "https://img.youtube.com/vi/-hSuiNopzqQ/hqdefault.jpg" },
-            { title: "Anything You Want", artist: "Reality Club", id: "U-tM7JmP_k4", cover: "https://img.youtube.com/vi/U-tM7JmP_k4/hqdefault.jpg" }
-        ];
-
-        let currentTrackIndex = 0;
-        let isPlaying = false;
-        let audioStarted = false;
-        let player;
-        let isPlayerReady = false;
-        let progressInterval;
-
-        // Load the YouTube Iframe Player API code asynchronously
-        const tag = document.createElement('script');
-        tag.src = "https://www.youtube.com/iframe_api";
-        const firstScriptTag = document.getElementsByTagName('script')[0];
-        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-
-        const musicContainer = document.getElementById('music-widget-container');
-        const musicToggle = document.getElementById('music-toggle');
-        const musicClose = document.getElementById('music-close');
-        const musicPlayBtn = document.getElementById('music-play');
-        const musicPlayIcon = document.getElementById('music-play-icon');
-        const musicPrevBtn = document.getElementById('music-prev');
-        const musicNextBtn = document.getElementById('music-next');
-        const trackTitle = document.getElementById('player-track-title');
-        const trackArtist = document.getElementById('player-track-artist');
-        const coverArt = document.getElementById('player-cover-art');
-        const progressBar = document.getElementById('progress-bar');
-        const progressContainer = document.getElementById('progress-container');
-        const currentTimeEl = document.getElementById('current-time');
-        const totalDurationEl = document.getElementById('total-duration');
-
-        window.onYouTubeIframeAPIReady = function() {
-            player = new YT.Player('youtube-player-element', {
-                height: '10',
-                width: '10',
-                videoId: playlist[0].id,
-                playerVars: {
-                    'autoplay': 0,
-                    'controls': 0,
-                    'disablekb': 1,
-                    'fs': 0,
-                    'modestbranding': 1,
-                    'rel': 0,
-                    'showinfo': 0,
-                    'iv_load_policy': 3,
-                    'playsinline': 1
-                },
-                events: {
-                    'onReady': onPlayerReady,
-                    'onStateChange': onPlayerStateChange
-                }
-            });
-        };
-
-        function onPlayerReady(event) {
-            isPlayerReady = true;
-            loadTrackInfo(0);
-        }
-
-        function formatTime(seconds) {
-            if (isNaN(seconds) || seconds === undefined) return "0:00";
-            const mins = Math.floor(seconds / 60);
-            const secs = Math.floor(seconds % 60);
-            return `${mins}:${secs.toString().padStart(2, '0')}`;
-        }
-
-        function updateProgressBar() {
-            if (!isPlayerReady || !player || typeof player.getCurrentTime !== 'function') return;
-            const currentTime = player.getCurrentTime();
-            const duration = player.getDuration();
-            if (duration > 0) {
-                const percentage = (currentTime / duration) * 100;
-                progressBar.style.width = `${percentage}%`;
-                currentTimeEl.textContent = formatTime(currentTime);
-                totalDurationEl.textContent = formatTime(duration);
-            }
-        }
-
-        function startProgressTracker() {
-            clearInterval(progressInterval);
-            progressInterval = setInterval(updateProgressBar, 500);
-        }
-
-        function stopProgressTracker() {
-            clearInterval(progressInterval);
-        }
-
-        function onPlayerStateChange(event) {
-            if (event.data === YT.PlayerState.PLAYING) {
-                isPlaying = true;
-                musicContainer.classList.add('playing');
-                musicPlayIcon.className = 'bi bi-pause-fill';
-                startProgressTracker();
+            // 4 Storyboard Overlays Sync
+            if (targetProgress < 0.20) {
+                pane1.classList.add('active');
+                pane2.classList.remove('active');
+                pane3.classList.remove('active');
+                pane4.classList.remove('active');
+            } else if (targetProgress >= 0.20 && targetProgress < 0.50) {
+                pane1.classList.remove('active');
+                pane2.classList.add('active');
+                pane3.classList.remove('active');
+                pane4.classList.remove('active');
+            } else if (targetProgress >= 0.50 && targetProgress < 0.80) {
+                pane1.classList.remove('active');
+                pane2.classList.remove('active');
+                pane3.classList.add('active');
+                pane4.classList.remove('active');
             } else {
+                pane1.classList.remove('active');
+                pane2.classList.remove('active');
+                pane3.classList.remove('active');
+                pane4.classList.add('active');
+            }
+        }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        mouseNormX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseNormY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    window.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) {
+            mouseNormX = (e.touches[0].clientX / window.innerWidth - 0.5) * 2;
+            mouseNormY = (e.touches[0].clientY / window.innerHeight - 0.5) * 2;
+        }
+    }, { passive: true });
+
+    // 5. 3D Render Loop with Dynamic Camera & Lighting
+    const clock = new THREE.Clock();
+    window.mandorMusicPlaying = false;
+
+    function animate() {
+        requestAnimationFrame(animate);
+
+        const delta = clock.getDelta();
+        scrollProgress += (targetProgress - scrollProgress) * 0.08;
+
+        const isMobile = window.innerWidth < 768;
+
+        let targetRotY = 0;
+        let targetPosX = 0;
+        let targetPosZ = 0;
+        let targetCamY = 0.55;
+        let targetCamDist = isMobile ? 6.4 : 5.2;
+
+        if (scrollProgress < 0.20) {
+            // Stage 1: Front View (Directly facing user)
+            const p = scrollProgress / 0.20;
+            targetRotY = p * 0.15;
+            targetPosX = 0;
+            targetPosZ = 0;
+            targetCamY = 0.55 - p * 0.1;
+        } else if (scrollProgress < 0.50) {
+            // Stage 2: 3/4 Front to Side Profile (Bike glides right, specs text on left)
+            const p = (scrollProgress - 0.20) / 0.30;
+            targetRotY = 0.15 + p * 0.85;
+            targetPosX = isMobile ? 0 : p * 1.35;
+            targetPosZ = p * 0.2;
+            targetCamY = 0.45 + p * 0.15;
+        } else if (scrollProgress < 0.80) {
+            // Stage 3: Rear View (Bike rotates to showcase tail, exhaust, and wide tire)
+            const p = (scrollProgress - 0.50) / 0.30;
+            targetRotY = 1.0 + p * 1.6;
+            targetPosX = isMobile ? 0 : 1.35 - p * 1.35;
+            targetPosZ = 0.2 - p * 0.3;
+            targetCamY = 0.6 + p * 0.1;
+        } else {
+            // Stage 4: Hero Stance & Pull Back
+            const p = (scrollProgress - 0.80) / 0.20;
+            targetRotY = 2.6 + p * 0.55;
+            targetPosX = 0;
+            targetPosZ = -0.1 - p * 0.4;
+            targetCamY = 0.7;
+        }
+
+        const mouseParallaxX = mouseNormX * 0.25;
+        const mouseParallaxY = mouseNormY * 0.15;
+
+        bikeGroup.rotation.y += (targetRotY + mouseParallaxX - bikeGroup.rotation.y) * 0.08;
+        bikeGroup.rotation.x += (mouseParallaxY * 0.1 - bikeGroup.rotation.x) * 0.08;
+
+        bikeGroup.position.x += (targetPosX - bikeGroup.position.x) * 0.08;
+        bikeGroup.position.z += (targetPosZ - bikeGroup.position.z) * 0.08;
+
+        shadowDrop.position.x = bikeGroup.position.x;
+        shadowDrop.rotation.z = -bikeGroup.rotation.y;
+
+        camera.position.y += (targetCamY - mouseParallaxY * 0.2 - camera.position.y) * 0.08;
+        camera.position.z += (targetCamDist - camera.position.z) * 0.08;
+
+        // Wheel spin when scrolling
+        const scrollDeltaSpeed = Math.abs(targetProgress - scrollProgress) * 18;
+        const isMusic = window.mandorMusicPlaying === true;
+        const idleSpin = isMusic ? 0.06 : 0.015;
+        frontWheelRotator.rotation.x += idleSpin + scrollDeltaSpeed;
+        rearWheelRotator.rotation.x += idleSpin + scrollDeltaSpeed;
+
+        frontFill.position.x = mouseNormX * 3;
+        frontFill.position.y = 2.2 - mouseNormY * 2;
+
+        renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+    animate();
+
+    // 6. Global Page Scroll Monitor for Reading Progress
+    window.addEventListener('scroll', () => {
+        const pBar = document.getElementById('hud-bottom-progress');
+        if (pBar && ScrollTrigger.isTouch !== 1) {
+            const totalDocHeight = document.documentElement.scrollHeight - window.innerHeight;
+            if (totalDocHeight > 0) {
+                const overallProgress = (window.scrollY / totalDocHeight) * 100;
+                pBar.style.width = Math.min(100, Math.max(0, overallProgress)) + '%';
+            }
+        }
+    });
+
+    // 7. Swiper 3D Coverflow (The Garage & Moments)
+    const swiper = new Swiper('.swiper-3d-container', {
+        effect: 'coverflow',
+        grabCursor: true,
+        centeredSlides: true,
+        slidesPerView: 'auto',
+        loop: true,
+        speed: 650,
+        coverflowEffect: {
+            rotate: 22,
+            stretch: 0,
+            depth: 150,
+            modifier: 1,
+            slideShadows: true,
+        },
+        pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+        },
+        navigation: {
+            nextEl: '#gallery-next',
+            prevEl: '#gallery-prev',
+        },
+        keyboard: {
+            enabled: true,
+        },
+        autoplay: {
+            delay: 4500,
+            disableOnInteraction: false,
+            pauseOnMouseEnter: true,
+        }
+    });
+
+    // 8. Lightbox Modal
+    window.openLightbox = function (imgSrc, badge, title, desc) {
+        document.getElementById('lightboxImg').src = imgSrc;
+        document.getElementById('lightboxBadge').textContent = badge;
+        document.getElementById('lightboxTitle').textContent = title;
+        document.getElementById('lightboxDesc').textContent = desc;
+        document.getElementById('lightboxOverlay').classList.add('active');
+    };
+
+    window.closeLightbox = function () {
+        document.getElementById('lightboxOverlay').classList.remove('active');
+    };
+
+    // 9. Audio Ambient Toggle (BRODYAGA.mp3)
+    const audio = new Audio('BRODYAGA.mp3');
+    audio.loop = true;
+    let isPlaying = false;
+
+    const audioToggleBtn = document.getElementById('audioToggleBtn');
+    const audioIcon = document.getElementById('audioIcon');
+
+    if (audioToggleBtn) {
+        audioToggleBtn.addEventListener('click', () => {
+            if (!isPlaying) {
+                audio.play().then(() => {
+                    isPlaying = true;
+                    window.mandorMusicPlaying = true;
+                    audioToggleBtn.classList.add('playing');
+                    audioIcon.className = 'bi bi-volume-up-fill';
+                }).catch(err => console.log('Autoplay restriction:', err));
+            } else {
+                audio.pause();
                 isPlaying = false;
-                musicContainer.classList.remove('playing');
-                musicPlayIcon.className = 'bi bi-play-fill';
-                stopProgressTracker();
+                window.mandorMusicPlaying = false;
+                audioToggleBtn.classList.remove('playing');
+                audioIcon.className = 'bi bi-volume-mute';
             }
-            
-            if (event.data === YT.PlayerState.ENDED) {
-                nextTrack();
-            }
-        }
+        });
+    }
 
-        function loadTrackInfo(index) {
-            currentTrackIndex = index;
-            trackTitle.textContent = playlist[index].title;
-            trackArtist.textContent = playlist[index].artist;
-            coverArt.src = playlist[index].cover;
-            progressBar.style.width = '0%';
-            currentTimeEl.textContent = "0:00";
-            totalDurationEl.textContent = "0:00";
-        }
+    // ====================================================================
+    // 10. BULLETPROOF NAVIGATION & CRISP RED LAMP FONT ENGINE
+    // ====================================================================
+    const navLinks = document.querySelectorAll('.hud-nav-link');
+    const brandLink = document.querySelector('.hud-brand');
+    const joinPackBtns = document.querySelectorAll('.btn-join-pack');
 
-        function playTrack() {
-            if (!isPlayerReady) return;
-            player.playVideo();
-            audioStarted = true;
-        }
-
-        function pauseTrack() {
-            if (!isPlayerReady) return;
-            player.pauseVideo();
-        }
-
-        function togglePlay() {
-            if (!isPlayerReady) return;
-            const state = player.getPlayerState();
-            if (state === YT.PlayerState.PLAYING) {
-                pauseTrack();
+    function setActiveNav(hash) {
+        navLinks.forEach(link => {
+            if (link.getAttribute('href') === hash) {
+                link.classList.add('active');
             } else {
-                playTrack();
+                link.classList.remove('active');
             }
+        });
+        joinPackBtns.forEach(btn => {
+            if (btn.getAttribute('href') === hash) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+    }
+
+    function getTargetScrollPosition(targetHash) {
+        const scrollyEl = document.getElementById('scrolly');
+        // Pin distance is 4.5 * 100vh = 450%
+        const pinEnd = window.scrollyST ? window.scrollyST.end : (window.innerHeight * 4.5);
+
+        const garageEl = document.getElementById('garage');
+        const crewEl = document.getElementById('crew');
+
+        const garageH = garageEl ? garageEl.offsetHeight : 1000;
+        const crewH = crewEl ? crewEl.offsetHeight : 800;
+
+        if (targetHash === '#scrolly' || targetHash === '#creed') {
+            return 0;
+        } else if (targetHash === '#journeys') {
+            // Stage 3 of scrollytelling (10+ Rute Ikonik Bandung)
+            return pinEnd * 0.65;
+        } else if (targetHash === '#garage') {
+            // Right after 3D scrollytelling unpins
+            return pinEnd + 40;
+        } else if (targetHash === '#crew') {
+            // The Crew divisions section
+            return pinEnd + garageH + 40;
+        } else if (targetHash === '#prospect') {
+            // Become A Prospect section
+            return pinEnd + garageH + crewH + 40;
         }
+        return 0;
+    }
 
-        function nextTrack() {
-            if (!isPlayerReady) return;
-            let nextIndex = (currentTrackIndex + 1) % playlist.length;
-            loadTrackInfo(nextIndex);
-            player.loadVideoById(playlist[nextIndex].id);
-            playTrack();
+    function navigateToSection(targetHash) {
+        const targetY = getTargetScrollPosition(targetHash);
+        setActiveNav(targetHash);
+
+        // Resume lenis if stopped, and scroll with force: true
+        if (typeof lenis !== 'undefined' && lenis) {
+            if (lenis.isStopped) lenis.start();
+            lenis.scrollTo(targetY, { duration: 1.2, force: true });
+        } else {
+            window.scrollTo({ top: targetY, behavior: 'smooth' });
         }
+    }
 
-        function prevTrack() {
-            if (!isPlayerReady) return;
-            let prevIndex = currentTrackIndex - 1;
-            if (prevIndex < 0) {
-                prevIndex = playlist.length - 1;
+    // Attach click listeners to all navbar links
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const href = link.getAttribute('href');
+            navigateToSection(href);
+        });
+    });
+
+    if (brandLink) {
+        brandLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigateToSection('#scrolly');
+        });
+    }
+
+    joinPackBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const href = btn.getAttribute('href');
+            if (href && href.startsWith('#')) {
+                e.preventDefault();
+                navigateToSection(href);
             }
-            loadTrackInfo(prevIndex);
-            player.loadVideoById(playlist[prevIndex].id);
-            playTrack();
+        });
+    });
+
+    // Also attach to all hero CTA buttons
+    document.querySelectorAll('.story-pane a[href^="#"]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const href = btn.getAttribute('href');
+            if (href && href.startsWith('#')) {
+                e.preventDefault();
+                navigateToSection(href);
+            }
+        });
+    });
+
+    // Precise Mathematical ScrollSpy: Lights up the corresponding nav link cleanly
+    window.addEventListener('scroll', () => {
+        const scrollY = window.scrollY;
+        const pinEnd = window.scrollyST ? window.scrollyST.end : (window.innerHeight * 4.5);
+
+        const garageEl = document.getElementById('garage');
+        const crewEl = document.getElementById('crew');
+
+        const garageH = garageEl ? garageEl.offsetHeight : 1000;
+        const crewH = crewEl ? crewEl.offsetHeight : 800;
+
+        const garageStart = pinEnd;
+        const crewStart = pinEnd + garageH;
+        const prospectStart = pinEnd + garageH + crewH;
+
+        if (scrollY >= prospectStart - 200) {
+            setActiveNav('#prospect');
+        } else if (scrollY >= crewStart - 200) {
+            setActiveNav('#crew');
+        } else if (scrollY >= garageStart - 200) {
+            setActiveNav('#garage');
+        } else if (scrollY >= pinEnd * 0.40 && scrollY < pinEnd) {
+            setActiveNav('#journeys');
+        } else {
+            setActiveNav('#creed');
         }
+    }, { passive: true });
 
-        // Seek behavior on Progress Container click
-        progressContainer.addEventListener('click', e => {
-            if (!isPlayerReady || !player || typeof player.getDuration !== 'function') return;
-            const rect = progressContainer.getBoundingClientRect();
-            const clickX = e.clientX - rect.left;
-            const width = rect.width;
-            const duration = player.getDuration();
-            if (duration > 0) {
-                const seekTo = (clickX / width) * duration;
-                player.seekTo(seekTo, true);
-                updateProgressBar();
-            }
-        });
+    // Initial state: Set The Creed active
+    setActiveNav('#creed');
 
-        // Event Listeners for Player Controls
-        musicPlayBtn.addEventListener('click', e => {
-            e.stopPropagation();
-            togglePlay();
-        });
+})();
 
-        musicPrevBtn.addEventListener('click', e => {
-            e.stopPropagation();
-            prevTrack();
-        });
-
-        musicNextBtn.addEventListener('click', e => {
-            e.stopPropagation();
-            nextTrack();
-        });
-
-        // Widget Toggle Expand/Collapse
-        musicToggle.addEventListener('click', e => {
-            e.stopPropagation();
-            musicContainer.classList.toggle('expanded');
-            if (!audioStarted && isPlayerReady) {
-                playTrack();
-            }
-        });
-
-        musicClose.addEventListener('click', e => {
-            e.stopPropagation();
-            musicContainer.classList.remove('expanded');
-        });
-
-        // Click outside closes drawer
-        document.addEventListener('click', e => {
-            if (musicContainer && !musicContainer.contains(e.target)) {
-                musicContainer.classList.remove('expanded');
-            }
-        });
-
-        // First click on body starts audio if not started yet
-        document.body.addEventListener('click', () => {
-            if (!audioStarted && isPlayerReady) {
-                playTrack();
-            }
-        }, { once: true });
     </script>
 </body>
 </html>

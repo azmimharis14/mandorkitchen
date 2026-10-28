@@ -1,0 +1,1 @@
+Taruh frame gambar urutan di sini: frame_000.webp s/d frame_119.webp atau motorcycle_001.webp s/d motorcycle_120.webp. Jika folder kosong, sistem otomatis menjalankan Canvas 2D procedural motorcycle fallback.
