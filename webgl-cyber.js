@@ -29,32 +29,32 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.3;
+    renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     // 2. STUDIO LIGHTING (Replicating Automotive Commercial Studio)
-    const ambientLight = new THREE.AmbientLight(0x18181c, 2.0);
+    const ambientLight = new THREE.AmbientLight(0x18181c, 1.3);
     scene.add(ambientLight);
 
     // Overhead Studio Softbox (Key light for glossy roof/tank streak)
-    const topSoftbox = new THREE.DirectionalLight(0xffffff, 3.2);
+    const topSoftbox = new THREE.DirectionalLight(0xffffff, 2.2);
     topSoftbox.position.set(0, 8, 2);
     topSoftbox.castShadow = true;
     scene.add(topSoftbox);
 
     // Front Rim Accent Light
-    const frontFill = new THREE.PointLight(0xddeeff, 2.8, 18);
+    const frontFill = new THREE.PointLight(0xddeeff, 1.8, 18);
     frontFill.position.set(0, 2.2, 5);
     scene.add(frontFill);
 
     // Side Rim Left (Silver Specular)
-    const sideRimLeft = new THREE.DirectionalLight(0xb0b8c8, 2.4);
+    const sideRimLeft = new THREE.DirectionalLight(0xb0b8c8, 1.5);
     sideRimLeft.position.set(-6, 3, -1);
     scene.add(sideRimLeft);
 
     // Side Rim Right (Warm/Neutral Specular)
-    const sideRimRight = new THREE.DirectionalLight(0xd8d8e0, 2.4);
+    const sideRimRight = new THREE.DirectionalLight(0xd8d8e0, 1.5);
     sideRimRight.position.set(6, 3, -1);
     scene.add(sideRimRight);
 

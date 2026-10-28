@@ -232,7 +232,7 @@
             color: #ff2a4b !important;
             font-weight: 700;
             letter-spacing: 0.22em;
-            text-shadow: 0 0 5px rgba(255, 42, 75, 0.8), 0 0 12px rgba(255, 42, 75, 0.45) !important;
+            text-shadow: 0 0 6px rgba(255, 42, 75, 0.55) !important;
         }
 
         /* Clean Neon Red Indicator Underbar (Hanya muncul di menu yang aktif) */
@@ -262,32 +262,32 @@
             font-weight: 700;
             letter-spacing: 0.16em;
             text-transform: uppercase;
-            color: var(--accent-crimson);
+            color: #e4e4ed;
             text-decoration: none;
             padding: 8px 22px;
             border-radius: 980px;
-            border: 1px solid rgba(225, 29, 72, 0.6);
-            background: rgba(225, 29, 72, 0.08);
+            border: 1px solid rgba(225, 29, 72, 0.4);
+            background: rgba(225, 29, 72, 0.06);
             transition: all 0.25s var(--ease-cinematic);
             cursor: pointer;
             user-select: none;
         }
 
         .btn-join-pack:hover {
-            background: var(--accent-crimson);
+            background: rgba(225, 29, 72, 0.18);
+            border-color: rgba(225, 29, 72, 0.7);
             color: #ffffff;
-            box-shadow: 0 0 16px rgba(225, 29, 72, 0.7), 0 0 32px rgba(225, 29, 72, 0.45);
-            transform: scale(1.04);
+            box-shadow: 0 0 12px rgba(225, 29, 72, 0.3);
+            transform: scale(1.02);
         }
 
         .btn-join-pack:active,
         .btn-join-pack.active {
-            background: #ff1a40 !important;
-            border-color: #ff1a40 !important;
+            background: rgba(225, 29, 72, 0.3);
+            border-color: rgba(225, 29, 72, 0.85);
             color: #ffffff !important;
-            box-shadow: 0 0 20px #ff1a40, 0 0 40px rgba(255, 26, 64, 0.8) !important;
-            text-shadow: 0 0 4px #ffffff, 0 0 10px #ff1a40;
-            transform: scale(0.98);
+            box-shadow: 0 0 10px rgba(225, 29, 72, 0.35);
+            transform: scale(0.99);
         }
 
         /* 2. Right Floating Bar */
@@ -460,7 +460,7 @@
            ------------------------------------------------------------- */
         .pane-ignition {
             max-width: 620px;
-            transform: translateY(24px);
+            transform: none;
         }
 
         .pane-ignition.active {
@@ -501,14 +501,14 @@
            ------------------------------------------------------------- */
         .pane-side-specs {
             max-width: 700px;
-            transform: translateX(-60px);
+            transform: none;
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.5s var(--ease-cinematic), transform 0.5s var(--ease-cinematic);
+            transition: opacity 0.4s ease, visibility 0.4s ease;
         }
 
         .pane-side-specs.active {
-            transform: translateX(0);
+            transform: none;
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
@@ -596,14 +596,14 @@
            ------------------------------------------------------------- */
         .pane-rear-stats {
             max-width: 680px;
-            transform: translateY(28px);
+            transform: none;
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.5s var(--ease-cinematic), transform 0.5s var(--ease-cinematic);
+            transition: opacity 0.4s ease, visibility 0.4s ease;
         }
 
         .pane-rear-stats.active {
-            transform: translateY(0);
+            transform: none;
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
@@ -1559,28 +1559,28 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.35;
+    renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     // Studio Lighting
-    const ambientLight = new THREE.AmbientLight(0x18181c, 2.2);
+    const ambientLight = new THREE.AmbientLight(0x18181c, 1.3);
     scene.add(ambientLight);
 
-    const topSoftbox = new THREE.DirectionalLight(0xffffff, 3.4);
+    const topSoftbox = new THREE.DirectionalLight(0xffffff, 2.2);
     topSoftbox.position.set(0, 8, 2);
     topSoftbox.castShadow = true;
     scene.add(topSoftbox);
 
-    const frontFill = new THREE.PointLight(0xddeeff, 2.8, 18);
+    const frontFill = new THREE.PointLight(0xddeeff, 1.8, 18);
     frontFill.position.set(0, 2.2, 5);
     scene.add(frontFill);
 
-    const sideRimLeft = new THREE.DirectionalLight(0xb0b8c8, 2.4);
+    const sideRimLeft = new THREE.DirectionalLight(0xb0b8c8, 1.5);
     sideRimLeft.position.set(-6, 3, -1);
     scene.add(sideRimLeft);
 
-    const sideRimRight = new THREE.DirectionalLight(0xd8d8e0, 2.4);
+    const sideRimRight = new THREE.DirectionalLight(0xd8d8e0, 1.5);
     sideRimRight.position.set(6, 3, -1);
     scene.add(sideRimRight);
 
@@ -2219,7 +2219,7 @@
     });
 
     // Projected High-Beam Spotlight on Floor
-    const headlightBeam = new THREE.SpotLight(0xccf0ff, 4.8, 18, Math.PI / 4.5, 0.4);
+    const headlightBeam = new THREE.SpotLight(0xccf0ff, 3.2, 18, Math.PI / 4.5, 0.4);
     headlightBeam.position.set(0, 0.68, 1.28);
     headlightBeam.target.position.set(0, -0.88, 8);
     scene.add(headlightBeam.target);
@@ -2636,13 +2636,13 @@
         const crewStart = pinEnd + garageH;
         const prospectStart = pinEnd + garageH + crewH;
 
-        if (scrollY >= prospectStart - 200) {
+        if (scrollY >= prospectStart - 180) {
             setActiveNav('#prospect');
-        } else if (scrollY >= crewStart - 200) {
+        } else if (scrollY >= crewStart - 180) {
             setActiveNav('#crew');
-        } else if (scrollY >= garageStart - 200) {
+        } else if (scrollY >= garageStart - 180) {
             setActiveNav('#garage');
-        } else if (scrollY >= pinEnd * 0.40 && scrollY < pinEnd) {
+        } else if (scrollY >= pinEnd * 0.45 && scrollY < pinEnd - 50) {
             setActiveNav('#journeys');
         } else {
             setActiveNav('#creed');
