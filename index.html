@@ -13,7 +13,8 @@
     <title>PAK MANDOR — Official Scrollytelling Experience</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070707'/%3E%3Cpath d='M16 46V18h10l6 13 6-13h10v28h-8V30l-5.5 11.5h-5L24 30v16h-8z' fill='%23e11d48'/%3E%3C/svg%3E">
 
-    <!-- Resource Hints & Fonts -->
+    <!-- Resource Hints, Frame Preload & Fonts -->
+    <link rel="preload" as="image" href="frames/frame_000.webp" fetchpriority="high">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -426,11 +427,13 @@
             z-index: 1;
         }
 
-        /* Vignette gradient overlay for cinematic contrast */
+        /* Vignette + left-scrim overlay for crisp typography contrast */
         .canvas-vignette {
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(7, 7, 7, 0.75) 100%);
+            background:
+                linear-gradient(90deg, rgba(7, 7, 7, 0.84) 0%, rgba(7, 7, 7, 0.42) 42%, rgba(7, 7, 7, 0.08) 72%),
+                radial-gradient(circle at 60% 50%, transparent 45%, rgba(7, 7, 7, 0.72) 100%);
             pointer-events: none;
             z-index: 2;
         }
@@ -1107,10 +1110,21 @@
             .hud-nav { display: none; }
             .hud-right-bar { display: none; }
             .hud-scroll-explore { display: none; }
-            .overlay-layer, .story-pane { padding: 0 24px; }
+            .canvas-vignette {
+                background: linear-gradient(180deg, rgba(7, 7, 7, 0.25) 0%, transparent 25%, rgba(7, 7, 7, 0.72) 52%, rgba(7, 7, 7, 0.94) 78%, #070707 100%);
+            }
+            .overlay-layer, .story-pane {
+                padding: 0 24px 48px;
+                justify-content: flex-end;
+            }
+            .pane-ignition h1 { font-size: clamp(2.6rem, 11vw, 3.6rem); margin-bottom: 12px; }
+            .pane-ignition p { font-size: 0.94rem; margin-bottom: 18px; }
+            .pane-side-specs h2 { font-size: clamp(2rem, 8.5vw, 2.8rem); margin-bottom: 10px; }
+            .pane-side-specs p { font-size: 0.9rem; margin-bottom: 14px; }
+            .spec-hud-card { padding: 12px 16px; min-width: 0; }
             .section-container { padding: 70px 20px; }
-            .massive-stat-title { font-size: 2.3rem; }
-            .spec-hud-row { flex-direction: column; }
+            .massive-stat-title { font-size: 2.2rem; }
+            .spec-hud-row { flex-direction: column; gap: 10px; }
         }
     </style>
 </head>
@@ -1501,9 +1515,8 @@
     </footer>
 
     <!-- ====================================================================
-         7. SCRIPTS: THREE.JS, LENIS, GSAP, SCROLLTRIGGER & SWIPER (DEFERRED)
+         7. SCRIPTS: LENIS, GSAP, SCROLLTRIGGER & SWIPER (DEFERRED)
          ==================================================================== -->
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -1568,7 +1581,8 @@ window.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // 3. Three.js 3D WebGL Canvas Engine
+    // 3. Blender Cycles RTX Ray-Traced Frame Sequence Engine (72 WebP Frames)
+    const TOTAL_FRAMES = 72;
     let viewportWidth = window.innerWidth;
     let viewportHeight = window.innerHeight;
     let isMobile = viewportWidth < 768;
@@ -1576,812 +1590,49 @@ window.addEventListener('DOMContentLoaded', function () {
     let invViewportHeight = 1 / Math.max(1, viewportHeight);
 
     const canvas = document.getElementById('webgl-canvas');
-    let renderer = null;
-    let scene = null;
-    let camera = null;
-    let frontFill = null;
-    let bikeGroup = null;
-    let frontWheelRotator = null;
-    let rearWheelRotator = null;
-    let shadowDrop = null;
+    const ctx = canvas ? canvas.getContext('2d', { alpha: false }) : null;
+    let canvasDpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
-    if (canvas && typeof THREE !== 'undefined') {
-        try {
-    scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x08080a, 0.045);
+    const frameImages = new Array(TOTAL_FRAMES);
+    const frameLoaded = new Array(TOTAL_FRAMES).fill(false);
+    let lastDrawnFrame = -1;
+    let lastParallaxX = NaN;
+    let lastParallaxY = NaN;
 
-    camera = new THREE.PerspectiveCamera(40, viewportWidth / viewportHeight, 0.1, 100);
-    camera.position.set(0, 0.55, 5.4);
-
-    renderer = new THREE.WebGLRenderer({
-        canvas: canvas,
-        antialias: true,
-        alpha: true,
-        powerPreference: 'high-performance'
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
-    renderer.setSize(viewportWidth, viewportHeight);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    renderer.shadowMap.enabled = !isMobile;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-    // Studio Lighting
-    const ambientLight = new THREE.AmbientLight(0x18181c, 1.3);
-    scene.add(ambientLight);
-
-    const topSoftbox = new THREE.DirectionalLight(0xffffff, 2.2);
-    topSoftbox.position.set(0, 8, 2);
-    if (!isMobile) {
-        topSoftbox.castShadow = true;
-        topSoftbox.shadow.mapSize.set(512, 512);
-        topSoftbox.shadow.camera.left = -2.5;
-        topSoftbox.shadow.camera.right = 2.5;
-        topSoftbox.shadow.camera.top = 2.5;
-        topSoftbox.shadow.camera.bottom = -2.5;
-        topSoftbox.shadow.camera.near = 1;
-        topSoftbox.shadow.camera.far = 14;
-    }
-    scene.add(topSoftbox);
-
-    frontFill = new THREE.PointLight(0xddeeff, 1.8, 18);
-    frontFill.position.set(0, 2.2, 5);
-    scene.add(frontFill);
-
-    const sideRimLeft = new THREE.DirectionalLight(0xb0b8c8, 1.5);
-    sideRimLeft.position.set(-6, 3, -1);
-    scene.add(sideRimLeft);
-
-    const sideRimRight = new THREE.DirectionalLight(0xd8d8e0, 1.5);
-    sideRimRight.position.set(6, 3, -1);
-    scene.add(sideRimRight);
-
-// ====================================================================
-    // KAWASAKI NINJA H2 HYPERBIKE — HIGH-END PROCEDURAL 3D ASSET
-    // ====================================================================
-
-    // High-End Automotive & Racing Materials
-    const bodyMat = new THREE.MeshStandardMaterial({
-        color: 0x0e1013,
-        metalness: 0.94,
-        roughness: 0.12,
-    });
-
-    // Signature Kawasaki Candy Lime Green (Trellis Frame & Accents)
-    const trellisMat = new THREE.MeshStandardMaterial({
-        color: 0x16e616,
-        metalness: 0.52,
-        roughness: 0.24,
-        emissive: 0x053305,
-    });
-
-    const greenAccentMat = new THREE.MeshStandardMaterial({
-        color: 0x00ff3c,
-        metalness: 0.40,
-        roughness: 0.28,
-        emissive: 0x00440e,
-    });
-
-    // Matte Carbon Fiber (Winglets, Huggers, Fairing Ducts)
-    const carbonMat = new THREE.MeshStandardMaterial({
-        color: 0x121316,
-        metalness: 0.55,
-        roughness: 0.42,
-    });
-
-    // High-Grip Superbike Tire Rubber (Low-Profile Sport Profile)
-    const tireMat = new THREE.MeshStandardMaterial({
-        color: 0x141416,
-        metalness: 0.05,
-        roughness: 0.82,
-    });
-
-    // Machined Gloss Black Star Alloy Wheels
-    const rimMat = new THREE.MeshStandardMaterial({
-        color: 0x09090b,
-        metalness: 0.94,
-        roughness: 0.15,
-    });
-
-    // Polished Billet Aluminum / Mirror Chrome
-    const chromeMat = new THREE.MeshStandardMaterial({
-        color: 0xf2f4f8,
-        metalness: 0.98,
-        roughness: 0.06,
-    });
-
-    // Heat-Treated Iridescent Titanium (Headers & Megaphone Silencer)
-    const titaniumMat = new THREE.MeshStandardMaterial({
-        color: 0x928ab4,
-        metalness: 0.92,
-        roughness: 0.20,
-    });
-
-    // Ohlins Factory Racing Gold (Inverted Forks & Shock Reservoir)
-    const goldMat = new THREE.MeshStandardMaterial({
-        color: 0xd8ab2e,
-        metalness: 0.88,
-        roughness: 0.18,
-    });
-
-    // Supercharger Impeller Housing & Brembo Caliper Red
-    const redAccentMat = new THREE.MeshStandardMaterial({
-        color: 0xea1a1a,
-        metalness: 0.85,
-        roughness: 0.22,
-    });
-
-    // Slanted LED Projector Headlights (Ice-Blue Angel Glow)
-    const headlightMat = new THREE.MeshBasicMaterial({
-        color: 0xddf4ff,
-    });
-
-    // Razor-Thin Vertical LED Taillights (Crimson Red)
-    const taillightMat = new THREE.MeshBasicMaterial({
-        color: 0xff121e,
-    });
-
-    // Aerodynamic Smoked Double-Bubble Windscreen
-    const windscreenMat = new THREE.MeshStandardMaterial({
-        color: 0x06060a,
-        metalness: 0.25,
-        roughness: 0.08,
-        transparent: true,
-        opacity: 0.78,
-    });
-
-    // Glowing Digital TFT Dashboard Screen
-    const tftMat = new THREE.MeshBasicMaterial({
-        color: 0x00f0ff,
-    });
-
-    // ====================================================================
-    // CRAFT KAWASAKI NINJA H2 VEHICLE (PRECISION MOTORCYCLE HIERARCHY)
-    // ====================================================================
-    bikeGroup = new THREE.Group();
-    scene.add(bikeGroup);
-
-    // --------------------------------------------------------------------
-    // A. FRONT WHEEL ASSEMBLY (R17 120/70 Superbike Sport Profile)
-    // --------------------------------------------------------------------
-    const frontWheelGroup = new THREE.Group();
-    frontWheelGroup.position.set(0, -0.25, 1.32);
-
-    // Rotating sub-group for wheel rolling animation along horizontal X axle
-    frontWheelRotator = new THREE.Group();
-    frontWheelGroup.add(frontWheelRotator);
-
-    // 1. Realistic Curved Sport Tire Profile (Lathe geometry in YZ plane)
-    const frontTirePts = [
-        new THREE.Vector2(0.44, -0.068),
-        new THREE.Vector2(0.48, -0.082),
-        new THREE.Vector2(0.55, -0.086),
-        new THREE.Vector2(0.59, -0.062),
-        new THREE.Vector2(0.62, 0.000),
-        new THREE.Vector2(0.59, 0.062),
-        new THREE.Vector2(0.55, 0.086),
-        new THREE.Vector2(0.48, 0.082),
-        new THREE.Vector2(0.44, 0.068)
-    ];
-    const frontTireGeo = new THREE.LatheGeometry(frontTirePts, 40);
-    frontTireGeo.rotateZ(Math.PI / 2);
-    const frontTire = new THREE.Mesh(frontTireGeo, tireMat);
-    frontTire.castShadow = true;
-    frontWheelRotator.add(frontTire);
-
-    // 2. Machined Wheel Rim Barrel & Kawasaki Green Rim Tape Stripes
-    const frontRimBarrelGeo = new THREE.CylinderGeometry(0.44, 0.44, 0.125, 32, 1, true);
-    frontRimBarrelGeo.rotateZ(Math.PI / 2);
-    const frontRimBarrel = new THREE.Mesh(frontRimBarrelGeo, rimMat);
-    frontWheelRotator.add(frontRimBarrel);
-
-    const frontLipGeo = new THREE.TorusGeometry(0.444, 0.012, 12, 36);
-    frontLipGeo.rotateY(Math.PI / 2);
-    const frontStripeGeo = new THREE.TorusGeometry(0.446, 0.005, 8, 36);
-    frontStripeGeo.rotateY(Math.PI / 2);
-
-    [-0.063, 0.063].forEach(xPos => {
-        const lip = new THREE.Mesh(frontLipGeo, rimMat);
-        lip.position.x = xPos;
-        frontWheelRotator.add(lip);
-
-        const stripe = new THREE.Mesh(frontStripeGeo, greenAccentMat);
-        stripe.position.x = xPos > 0 ? xPos + 0.002 : xPos - 0.002;
-        frontWheelRotator.add(stripe);
-    });
-
-    // 3. Central Machined Hub
-    const frontHubGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.13, 20);
-    frontHubGeo.rotateZ(Math.PI / 2);
-    const frontHub = new THREE.Mesh(frontHubGeo, carbonMat);
-    frontWheelRotator.add(frontHub);
-
-    // 4. Ninja H2 Iconic 5-Star Turbine Alloy Spokes (shared geometry)
-    const frontMainSpokeGeo = new THREE.BoxGeometry(0.022, 0.35, 0.038);
-    const frontEdgeSpokeGeo = new THREE.BoxGeometry(0.024, 0.35, 0.008);
-    for (let i = 0; i < 5; i++) {
-        const ang = (i / 5) * Math.PI * 2;
-        const spokeGroup = new THREE.Group();
-        spokeGroup.position.set(0, Math.sin(ang) * 0.265, Math.cos(ang) * 0.265);
-        spokeGroup.rotation.x = Math.PI / 2 - ang;
-        spokeGroup.rotation.y = 0.18; // Turbine blade slant
-
-        const mainSpoke = new THREE.Mesh(frontMainSpokeGeo, rimMat);
-        spokeGroup.add(mainSpoke);
-
-        const edgeSpoke = new THREE.Mesh(frontEdgeSpokeGeo, chromeMat);
-        edgeSpoke.position.z = 0.018;
-        spokeGroup.add(edgeSpoke);
-
-        frontWheelRotator.add(spokeGroup);
+    function frameUrl(idx) {
+        return 'frames/frame_' + String(idx).padStart(3, '0') + '.webp';
     }
 
-    // 5. Dual 330mm Floating Brembo Brake Rotors
-    const bobbinGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.01, 10);
-    bobbinGeo.rotateZ(Math.PI / 2);
-    const rotorBladeGeo = new THREE.RingGeometry(0.23, 0.42, 36);
-    rotorBladeGeo.rotateY(Math.PI / 2);
-    const carrierGeo = new THREE.RingGeometry(0.09, 0.22, 24);
-    carrierGeo.rotateY(Math.PI / 2);
+    function sizeSequenceCanvas() {
+        if (!canvas || !ctx) return;
+        canvasDpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+        canvas.width = Math.max(1, Math.round(viewportWidth * canvasDpr));
+        canvas.height = Math.max(1, Math.round(viewportHeight * canvasDpr));
+        lastDrawnFrame = -1;
+    }
 
-    [-0.076, 0.076].forEach(xOffset => {
-        const rotorBlade = new THREE.Mesh(rotorBladeGeo, chromeMat);
-        rotorBlade.position.x = xOffset;
-        frontWheelRotator.add(rotorBlade);
-
-        const carrier = new THREE.Mesh(carrierGeo, carbonMat);
-        carrier.position.x = xOffset;
-        frontWheelRotator.add(carrier);
-
-        for (let b = 0; b < 8; b++) {
-            const bAng = (b / 8) * Math.PI * 2;
-            const bobbin = new THREE.Mesh(bobbinGeo, goldMat);
-            bobbin.position.set(xOffset, Math.sin(bAng) * 0.225, Math.cos(bAng) * 0.225);
-            frontWheelRotator.add(bobbin);
+    function findNearestLoadedFrame(targetIdx) {
+        if (frameLoaded[targetIdx]) return targetIdx;
+        for (let offset = 1; offset < TOTAL_FRAMES; offset++) {
+            const hi = targetIdx + offset;
+            if (hi < TOTAL_FRAMES && frameLoaded[hi]) return hi;
+            const lo = targetIdx - offset;
+            if (lo >= 0 && frameLoaded[lo]) return lo;
         }
-    });
-
-    // 6. Stationary Front Components: Dual Brembo Stylema Radial Calipers
-    const caliperBodyGeo = new THREE.BoxGeometry(0.065, 0.17, 0.095);
-    const bremboBadgeGeo = new THREE.BoxGeometry(0.067, 0.05, 0.04);
-    [-0.082, 0.082].forEach(xOff => {
-        const caliperGroup = new THREE.Group();
-        caliperGroup.position.set(xOff, 0.08, -0.26);
-
-        const caliperBody = new THREE.Mesh(caliperBodyGeo, carbonMat);
-        caliperGroup.add(caliperBody);
-
-        const bremboBadge = new THREE.Mesh(bremboBadgeGeo, redAccentMat);
-        bremboBadge.position.set(xOff > 0 ? 0.002 : -0.002, 0, 0);
-        caliperGroup.add(bremboBadge);
-
-        frontWheelGroup.add(caliperGroup);
-    });
-
-    const frontAxleGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.22, 16);
-    frontAxleGeo.rotateZ(Math.PI / 2);
-    const frontAxle = new THREE.Mesh(frontAxleGeo, chromeMat);
-    frontWheelGroup.add(frontAxle);
-
-    bikeGroup.add(frontWheelGroup);
-
-    // --------------------------------------------------------------------
-    // B. REAR WHEEL ASSEMBLY & ICONIC SINGLE-SIDED SWINGARM
-    // --------------------------------------------------------------------
-    const rearWheelGroup = new THREE.Group();
-    rearWheelGroup.position.set(0, -0.25, -1.30);
-
-    rearWheelRotator = new THREE.Group();
-    rearWheelGroup.add(rearWheelRotator);
-
-    // 1. Massive 200/55 ZR17 Fat Superbike Rear Tire
-    const rearTirePts = [
-        new THREE.Vector2(0.42, -0.135),
-        new THREE.Vector2(0.47, -0.158),
-        new THREE.Vector2(0.56, -0.162),
-        new THREE.Vector2(0.61, -0.108),
-        new THREE.Vector2(0.635, 0.000),
-        new THREE.Vector2(0.61, 0.108),
-        new THREE.Vector2(0.56, 0.162),
-        new THREE.Vector2(0.47, 0.158),
-        new THREE.Vector2(0.42, 0.135)
-    ];
-    const rearTireGeo = new THREE.LatheGeometry(rearTirePts, 40);
-    rearTireGeo.rotateZ(Math.PI / 2);
-    const rearTire = new THREE.Mesh(rearTireGeo, tireMat);
-    rearTire.castShadow = true;
-    rearWheelRotator.add(rearTire);
-
-    // 2. Wide Rear Rim Barrel & Green Tape Lips
-    const rearRimBarrelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.24, 32, 1, true);
-    rearRimBarrelGeo.rotateZ(Math.PI / 2);
-    const rearRimBarrel = new THREE.Mesh(rearRimBarrelGeo, rimMat);
-    rearWheelRotator.add(rearRimBarrel);
-
-    const rearLipGeo = new THREE.TorusGeometry(0.424, 0.014, 12, 36);
-    rearLipGeo.rotateY(Math.PI / 2);
-    const rearStripeGeo = new THREE.TorusGeometry(0.426, 0.005, 8, 36);
-    rearStripeGeo.rotateY(Math.PI / 2);
-
-    [-0.12, 0.12].forEach(xPos => {
-        const lip = new THREE.Mesh(rearLipGeo, rimMat);
-        lip.position.x = xPos;
-        rearWheelRotator.add(lip);
-
-        const stripe = new THREE.Mesh(rearStripeGeo, greenAccentMat);
-        stripe.position.x = xPos > 0 ? xPos + 0.002 : xPos - 0.002;
-        rearWheelRotator.add(stripe);
-    });
-
-    // 3. 5-Star Turbine Spokes (Offset to display open rim on right side)
-    const rearMainSpokeGeo = new THREE.BoxGeometry(0.026, 0.34, 0.045);
-    const rearEdgeSpokeGeo = new THREE.BoxGeometry(0.028, 0.34, 0.01);
-    for (let i = 0; i < 5; i++) {
-        const ang = (i / 5) * Math.PI * 2;
-        const spokeGroup = new THREE.Group();
-        spokeGroup.position.set(0.03, Math.sin(ang) * 0.25, Math.cos(ang) * 0.25);
-        spokeGroup.rotation.x = Math.PI / 2 - ang;
-        spokeGroup.rotation.y = 0.22;
-
-        const mainSpoke = new THREE.Mesh(rearMainSpokeGeo, rimMat);
-        spokeGroup.add(mainSpoke);
-
-        const edgeSpoke = new THREE.Mesh(rearEdgeSpokeGeo, chromeMat);
-        edgeSpoke.position.z = 0.022;
-        spokeGroup.add(edgeSpoke);
-
-        rearWheelRotator.add(spokeGroup);
-    }
-
-    // 4. Large Star Spindle Nut (Signature Ninja H2 exposed hub on right side!)
-    const centerNut = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 6).rotateZ(Math.PI / 2), chromeMat);
-    centerNut.position.x = 0.11;
-    rearWheelRotator.add(centerNut);
-
-    // 5. Inboard Rear Brake Rotor & Sprocket (Mounted on left side)
-    const rearRotorGeo = new THREE.RingGeometry(0.12, 0.28, 32);
-    rearRotorGeo.rotateY(Math.PI / 2);
-    const rearRotor = new THREE.Mesh(rearRotorGeo, chromeMat);
-    rearRotor.position.x = -0.115;
-    rearWheelRotator.add(rearRotor);
-
-    const rearSprocketGeo = new THREE.RingGeometry(0.14, 0.30, 32);
-    rearSprocketGeo.rotateY(Math.PI / 2);
-    const rearSprocket = new THREE.Mesh(rearSprocketGeo, carbonMat);
-    rearSprocket.position.x = -0.125;
-    rearWheelRotator.add(rearSprocket);
-
-    const rearChainGeo = new THREE.TorusGeometry(0.305, 0.016, 8, 36);
-    rearChainGeo.rotateY(Math.PI / 2);
-    const rearChain = new THREE.Mesh(rearChainGeo, goldMat);
-    rearChain.position.x = -0.125;
-    rearWheelRotator.add(rearChain);
-
-    // 6. Stationary: NINJA H2 ICONIC SINGLE-SIDED SWINGARM (Left side only!)
-    // The right side is completely unobstructed, revealing the star wheel!
-    const swingarmGroup = new THREE.Group();
-
-    const swingarmBeam = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.17, 1.05), carbonMat);
-    swingarmBeam.position.set(-0.16, 0.13, 0.50);
-    swingarmBeam.rotation.x = -0.26;
-    swingarmGroup.add(swingarmBeam);
-
-    const swingarmArch = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.11, 0.68), carbonMat);
-    swingarmArch.position.set(-0.16, 0.28, 0.58);
-    swingarmArch.rotation.x = 0.32;
-    swingarmGroup.add(swingarmArch);
-
-    const swingarmHub = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.08, 20).rotateZ(Math.PI / 2), carbonMat);
-    swingarmHub.position.set(-0.16, 0, 0);
-    swingarmGroup.add(swingarmHub);
-
-    rearWheelGroup.add(swingarmGroup);
-    bikeGroup.add(rearWheelGroup);
-
-    // --------------------------------------------------------------------
-    // C. INVERTED OHLINS FRONT FORKS & COCKPIT (Rake: 24.5 deg)
-    // --------------------------------------------------------------------
-    const forkGroup = new THREE.Group();
-    forkGroup.position.set(0, 0.22, 1.12);
-    forkGroup.rotation.x = -0.28;
-
-    const forkUpperGeo = new THREE.CylinderGeometry(0.048, 0.048, 0.85, 18);
-    const forkLowerGeo = new THREE.CylinderGeometry(0.040, 0.040, 0.75, 18);
-    const forkLugGeo = new THREE.BoxGeometry(0.06, 0.10, 0.08);
-    [-0.165, 0.165].forEach(xOff => {
-        // Ohlins Gold Upper Tubes
-        const forkUpper = new THREE.Mesh(forkUpperGeo, goldMat);
-        forkUpper.position.set(xOff, 0.35, 0);
-        forkGroup.add(forkUpper);
-
-        // Polished Mirror Chrome Lower Sliders
-        const forkLower = new THREE.Mesh(forkLowerGeo, chromeMat);
-        forkLower.position.set(xOff, -0.25, 0);
-        forkGroup.add(forkLower);
-
-        // Axle mount lugs
-        const forkLug = new THREE.Mesh(forkLugGeo, carbonMat);
-        forkLug.position.set(xOff, -0.60, 0.04);
-        forkGroup.add(forkLug);
-    });
-
-    // Upper & Lower Billet Triple Clamps
-    const upperClamp = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.065, 0.16), carbonMat);
-    upperClamp.position.set(0, 0.74, 0);
-    forkGroup.add(upperClamp);
-
-    const lowerClamp = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.08, 0.16), carbonMat);
-    lowerClamp.position.set(0, 0.22, 0);
-    forkGroup.add(lowerClamp);
-
-    // Carbon Fiber Front Fender / Mudguard
-    const fenderGeo = new THREE.CylinderGeometry(0.65, 0.65, 0.18, 20, 1, true, -Math.PI / 2.5, Math.PI / 1.5);
-    fenderGeo.rotateZ(Math.PI / 2);
-    const fender = new THREE.Mesh(fenderGeo, carbonMat);
-    fender.position.set(0, -0.47, 0.20);
-    forkGroup.add(fender);
-
-    // Clip-on Racing Handlebars
-    const barGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.35, 12);
-    const leverGeo = new THREE.BoxGeometry(0.008, 0.02, 0.16);
-    const resGeo = new THREE.CylinderGeometry(0.025, 0.022, 0.04, 12);
-    [-0.26, 0.26].forEach((xOff, idx) => {
-        const bar = new THREE.Mesh(barGeo, carbonMat);
-        bar.position.set(xOff, 0.72, 0.08);
-        bar.rotation.z = idx === 0 ? 1.35 : -1.35;
-        bar.rotation.y = idx === 0 ? -0.25 : 0.25;
-        forkGroup.add(bar);
-
-        const lever = new THREE.Mesh(leverGeo, chromeMat);
-        lever.position.set(idx === 0 ? xOff - 0.12 : xOff + 0.12, 0.71, 0.18);
-        lever.rotation.y = idx === 0 ? 0.35 : -0.35;
-        forkGroup.add(lever);
-
-        const res = new THREE.Mesh(resGeo, redAccentMat);
-        res.position.set(idx === 0 ? xOff - 0.08 : xOff + 0.08, 0.78, 0.12);
-        forkGroup.add(res);
-    });
-
-    // Digital TFT Dashboard Cluster
-    const tftCluster = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.04), carbonMat);
-    tftCluster.position.set(0, 0.78, -0.06);
-    tftCluster.rotation.x = -0.55;
-    forkGroup.add(tftCluster);
-
-    const tftScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.075), tftMat);
-    tftScreen.position.set(0, 0.785, -0.04);
-    tftScreen.rotation.x = -0.55;
-    forkGroup.add(tftScreen);
-
-    // Aerodynamic Wing Mirrors with Red Accents
-    const mirrorStemGeo = new THREE.BoxGeometry(0.02, 0.18, 0.04);
-    const mirrorWingGeo = new THREE.BoxGeometry(0.16, 0.05, 0.08);
-    const mirrorTurnLedGeo = new THREE.BoxGeometry(0.12, 0.012, 0.01);
-    [-0.36, 0.36].forEach((xOff, idx) => {
-        const mirrorStem = new THREE.Mesh(mirrorStemGeo, carbonMat);
-        mirrorStem.position.set(xOff, 0.88, -0.06);
-        mirrorStem.rotation.z = idx === 0 ? 0.8 : -0.8;
-        forkGroup.add(mirrorStem);
-
-        const mirrorWing = new THREE.Mesh(mirrorWingGeo, carbonMat);
-        mirrorWing.position.set(idx === 0 ? xOff - 0.09 : xOff + 0.09, 0.95, -0.06);
-        forkGroup.add(mirrorWing);
-
-        const mirrorTurnLED = new THREE.Mesh(mirrorTurnLedGeo, redAccentMat);
-        mirrorTurnLED.position.set(idx === 0 ? xOff - 0.09 : xOff + 0.09, 0.95, -0.02);
-        forkGroup.add(mirrorTurnLED);
-    });
-
-    bikeGroup.add(forkGroup);
-
-    // --------------------------------------------------------------------
-    // D. CHASSIS, TRELLIS FRAME, ENGINE, SUPERCHARGER, BODY & FAIRINGS
-    // --------------------------------------------------------------------
-    const bodyGroup = new THREE.Group();
-
-    // 1. KAWASAKI CANDY LIME GREEN TRELLIS FRAME (Signature H2 Feature!)
-    const frameGroup = new THREE.Group();
-    const tubeGeo1 = new THREE.CylinderGeometry(0.018, 0.018, 0.78, 10);
-    const tubeGeo2 = new THREE.CylinderGeometry(0.018, 0.018, 0.65, 10);
-    const tubeGeo3 = new THREE.CylinderGeometry(0.018, 0.018, 0.72, 10);
-    const tubeGeo4 = new THREE.CylinderGeometry(0.018, 0.018, 0.55, 10);
-    const nodeSphereGeo = new THREE.SphereGeometry(0.026, 8, 8);
-    [-0.22, 0.22].forEach(xOff => {
-        const tube1 = new THREE.Mesh(tubeGeo1, trellisMat);
-        tube1.position.set(xOff, 0.46, 0.38);
-        tube1.rotation.x = -0.65;
-        frameGroup.add(tube1);
-
-        const tube2 = new THREE.Mesh(tubeGeo2, trellisMat);
-        tube2.position.set(xOff, 0.32, 0.12);
-        tube2.rotation.x = 0.55;
-        frameGroup.add(tube2);
-
-        const tube3 = new THREE.Mesh(tubeGeo3, trellisMat);
-        tube3.position.set(xOff, 0.22, -0.15);
-        tube3.rotation.x = -0.72;
-        frameGroup.add(tube3);
-
-        const tube4 = new THREE.Mesh(tubeGeo4, trellisMat);
-        tube4.position.set(xOff, 0.06, 0.05);
-        tube4.rotation.x = 0.32;
-        frameGroup.add(tube4);
-
-        [[0.46, 0.38], [0.32, 0.12], [0.22, -0.15], [0.06, 0.05]].forEach(([yP, zP]) => {
-            const nodeSphere = new THREE.Mesh(nodeSphereGeo, trellisMat);
-            nodeSphere.position.set(xOff, yP, zP);
-            frameGroup.add(nodeSphere);
-        });
-    });
-    bodyGroup.add(frameGroup);
-
-    // 2. 998cc SUPERCHARGED INLINE-4 ENGINE BLOCK
-    const engineBlock = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.58), carbonMat);
-    engineBlock.position.set(0, 0.08, 0.12);
-    bodyGroup.add(engineBlock);
-
-    const cylinderBank = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.32), carbonMat);
-    cylinderBank.position.set(0, 0.24, 0.20);
-    cylinderBank.rotation.x = 0.35;
-    bodyGroup.add(cylinderBank);
-
-    const clutchCover = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.06, 20).rotateZ(Math.PI / 2), carbonMat);
-    clutchCover.position.set(0.22, -0.02, 0.05);
-    bodyGroup.add(clutchCover);
-
-    // CENTRIFUGAL SUPERCHARGER (Red Impeller Housing on Left Side!)
-    const supercharger = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.07, 24).rotateZ(Math.PI / 2), redAccentMat);
-    supercharger.position.set(-0.23, 0.15, -0.04);
-    bodyGroup.add(supercharger);
-
-    // Supercharger Ram-Air Induction Pipe
-    const scInductionPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.044, 0.78, 16), carbonMat);
-    scInductionPipe.position.set(-0.24, 0.36, 0.42);
-    scInductionPipe.rotation.x = 0.62;
-    scInductionPipe.rotation.y = 0.10;
-    bodyGroup.add(scInductionPipe);
-
-    // Curved Aluminum Radiator
-    const radiator = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.32, 0.06), carbonMat);
-    radiator.position.set(0, 0.18, 0.62);
-    radiator.rotation.x = -0.15;
-    bodyGroup.add(radiator);
-
-    // 3. 4-INTO-1 HEAT-TREATED TITANIUM EXHAUST SYSTEM
-    const exhaustGroup = new THREE.Group();
-    const headerGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.46, 12);
-    [-0.12, -0.04, 0.04, 0.12].forEach(xPipe => {
-        const header = new THREE.Mesh(headerGeo, titaniumMat);
-        header.position.set(xPipe, 0.08, 0.48);
-        header.rotation.x = 0.45;
-        exhaustGroup.add(header);
-    });
-
-    const collector = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.38), titaniumMat);
-    collector.position.set(0.08, -0.15, 0.05);
-    exhaustGroup.add(collector);
-
-    const midPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.045, 0.65, 16), titaniumMat);
-    midPipe.position.set(0.24, -0.06, -0.35);
-    midPipe.rotation.x = 0.48;
-    midPipe.rotation.y = -0.12;
-    exhaustGroup.add(midPipe);
-
-    // Massive Angular Slash-Cut Megaphone Racing Silencer (Right Side!)
-    const silencer = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.06, 0.82, 16), titaniumMat);
-    silencer.position.set(0.30, 0.10, -0.78);
-    silencer.rotation.x = 0.42;
-    silencer.rotation.y = -0.10;
-    exhaustGroup.add(silencer);
-
-    const silencerEndCap = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.082, 0.18, 16), carbonMat);
-    silencerEndCap.position.set(0.33, 0.28, -1.14);
-    silencerEndCap.rotation.x = 0.42;
-    silencerEndCap.rotation.y = -0.10;
-    exhaustGroup.add(silencerEndCap);
-
-    const outletGeo = new THREE.CylinderGeometry(0.026, 0.026, 0.08, 12);
-    [-0.025, 0.025].forEach(yTip => {
-        const outlet = new THREE.Mesh(outletGeo, carbonMat);
-        outlet.position.set(0.33, 0.30 + yTip, -1.20);
-        outlet.rotation.x = 0.42;
-        exhaustGroup.add(outlet);
-    });
-    bodyGroup.add(exhaustGroup);
-
-    // 4. CHISELED FUEL TANK (Mirror Spark Black Metallic)
-    const tankGroup = new THREE.Group();
-    const tankMain = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.38, 0.88), bodyMat);
-    tankMain.position.set(0, 0.68, 0.22);
-    tankMain.rotation.x = -0.16;
-    tankGroup.add(tankMain);
-
-    const kneeIndentGeo = new THREE.BoxGeometry(0.08, 0.28, 0.55);
-    [-0.26, 0.26].forEach((xKnee, idx) => {
-        const kneeIndent = new THREE.Mesh(kneeIndentGeo, carbonMat);
-        kneeIndent.position.set(xKnee, 0.66, 0.12);
-        kneeIndent.rotation.y = idx === 0 ? 0.12 : -0.12;
-        tankGroup.add(kneeIndent);
-    });
-
-    const fuelCap = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.02, 20), chromeMat);
-    fuelCap.position.set(0, 0.85, 0.32);
-    fuelCap.rotation.x = -0.16;
-    tankGroup.add(fuelCap);
-
-    const riverMark = new THREE.Mesh(new THREE.RingGeometry(0.02, 0.045, 16), greenAccentMat);
-    riverMark.position.set(0, 0.78, 0.58);
-    riverMark.rotation.x = 0.85;
-    tankGroup.add(riverMark);
-    bodyGroup.add(tankGroup);
-
-    // 5. SOLO RACING SEAT & HIGH FLOATING TAIL COWL
-    const seatPad = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.075, 0.42), carbonMat);
-    seatPad.position.set(0, 0.61, -0.30);
-    bodyGroup.add(seatPad);
-
-    const seatBumper = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.10), carbonMat);
-    seatBumper.position.set(0, 0.68, -0.48);
-    bodyGroup.add(seatBumper);
-
-    // Sharply Upswept Tail Cowl with Twin Air Tunnels
-    const tailCowl = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.20, 0.78), bodyMat);
-    tailCowl.position.set(0, 0.72, -0.80);
-    tailCowl.rotation.x = 0.24;
-    bodyGroup.add(tailCowl);
-
-    // H2 Twin Aero Tunnels (Under tail spoilers)
-    const tunnelVentGeo = new THREE.BoxGeometry(0.065, 0.065, 0.55);
-    [-0.10, 0.10].forEach(xTun => {
-        const tunnelVent = new THREE.Mesh(tunnelVentGeo, carbonMat);
-        tunnelVent.position.set(xTun, 0.68, -0.82);
-        tunnelVent.rotation.x = 0.24;
-        bodyGroup.add(tunnelVent);
-    });
-
-    // Razor-Thin Glowing Twin Vertical Slash LED Taillights
-    const taillightGeo = new THREE.BoxGeometry(0.016, 0.14, 0.03);
-    [-0.08, 0.08].forEach(xTail => {
-        const taillight = new THREE.Mesh(taillightGeo, taillightMat);
-        taillight.position.set(xTail, 0.78, -1.18);
-        taillight.rotation.x = 0.24;
-        bodyGroup.add(taillight);
-    });
-
-    // Under-Seat Ohlins Rear Mono-Shock
-    const shockSpring = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.32, 16), greenAccentMat);
-    shockSpring.position.set(0, 0.16, -0.42);
-    shockSpring.rotation.x = 0.75;
-    bodyGroup.add(shockSpring);
-
-    const shockRes = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.14, 16), goldMat);
-    shockRes.position.set(0.09, 0.22, -0.42);
-    bodyGroup.add(shockRes);
-
-    // 6. NINJA H2 RAM-AIR PREDATOR NOSE & BIPLANE WINGLETS
-    const noseGroup = new THREE.Group();
-
-    // Sharp Origami Nose Cone
-    const noseCone = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.80, 4), bodyMat);
-    noseCone.position.set(0, 0.74, 1.02);
-    noseCone.rotation.x = Math.PI / 2;
-    noseCone.rotation.y = Math.PI / 4;
-    noseGroup.add(noseCone);
-
-    // Central Ram Air Intake Scoop (Feeds supercharger)
-    const ramAirScoop = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.22), carbonMat);
-    ramAirScoop.position.set(0, 0.66, 1.20);
-    noseGroup.add(ramAirScoop);
-
-    const ramAirMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.08), carbonMat);
-    ramAirMesh.position.set(0, 0.66, 1.315);
-    noseGroup.add(ramAirMesh);
-
-    // Smoked Racing Bubble Windscreen
-    const screenGeo = new THREE.BoxGeometry(0.32, 0.42, 0.03);
-    screenGeo.rotateX(0.68);
-    const screen = new THREE.Mesh(screenGeo, windscreenMat);
-    screen.position.set(0, 1.02, 0.82);
-    noseGroup.add(screen);
-
-    // Menacing Slanted Dual LED Projector Headlights
-    const projectorGeo = new THREE.BoxGeometry(0.11, 0.038, 0.05);
-    const drlEyebrowGeo = new THREE.BoxGeometry(0.12, 0.012, 0.05);
-    [-0.14, 0.14].forEach((xHead, idx) => {
-        const projector = new THREE.Mesh(projectorGeo, headlightMat);
-        projector.position.set(xHead, 0.68, 1.24);
-        projector.rotation.z = idx === 0 ? -0.22 : 0.22;
-        noseGroup.add(projector);
-
-        const drlEyebrow = new THREE.Mesh(drlEyebrowGeo, headlightMat);
-        drlEyebrow.position.set(xHead, 0.71, 1.23);
-        drlEyebrow.rotation.z = idx === 0 ? -0.22 : 0.22;
-        noseGroup.add(drlEyebrow);
-    });
-
-    // Projected High-Beam Spotlight on Floor
-    const headlightBeam = new THREE.SpotLight(0xccf0ff, 3.2, 18, Math.PI / 4.5, 0.4);
-    headlightBeam.position.set(0, 0.68, 1.28);
-    headlightBeam.target.position.set(0, -0.88, 8);
-    scene.add(headlightBeam.target);
-    noseGroup.add(headlightBeam);
-
-    // THE LEGENDARY NINJA H2 CARBON BIPLANE WINGLETS!
-    const upperWingGeo = new THREE.BoxGeometry(0.24, 0.024, 0.18);
-    const endplateGeo = new THREE.BoxGeometry(0.018, 0.14, 0.20);
-    const greenEdgeGeo = new THREE.BoxGeometry(0.020, 0.14, 0.015);
-    const lowerStrafeGeo = new THREE.BoxGeometry(0.20, 0.02, 0.14);
-    [-0.34, 0.34].forEach((xWing, idx) => {
-        const upperWing = new THREE.Mesh(upperWingGeo, carbonMat);
-        upperWing.position.set(xWing, 0.65, 1.05);
-        upperWing.rotation.z = idx === 0 ? -0.15 : 0.15;
-        upperWing.rotation.y = idx === 0 ? 0.18 : -0.18;
-        noseGroup.add(upperWing);
-
-        const endplate = new THREE.Mesh(endplateGeo, carbonMat);
-        endplate.position.set(idx === 0 ? xWing - 0.12 : xWing + 0.12, 0.65, 1.05);
-        noseGroup.add(endplate);
-
-        const greenEdge = new THREE.Mesh(greenEdgeGeo, greenAccentMat);
-        greenEdge.position.set(idx === 0 ? xWing - 0.12 : xWing + 0.12, 0.65, 1.15);
-        noseGroup.add(greenEdge);
-
-        const lowerStrafe = new THREE.Mesh(lowerStrafeGeo, carbonMat);
-        lowerStrafe.position.set(idx === 0 ? xWing + 0.04 : xWing - 0.04, 0.44, 0.85);
-        lowerStrafe.rotation.z = idx === 0 ? -0.20 : 0.20;
-        noseGroup.add(lowerStrafe);
-    });
-
-    // Side Fairing Ducting with Kawasaki Green Accent Line
-    const sideFairingGeo = new THREE.BoxGeometry(0.06, 0.45, 0.65);
-    const greenStripeGeo = new THREE.BoxGeometry(0.062, 0.025, 0.60);
-    [-0.26, 0.26].forEach((xFair, idx) => {
-        const sideFairing = new THREE.Mesh(sideFairingGeo, bodyMat);
-        sideFairing.position.set(xFair, 0.38, 0.68);
-        sideFairing.rotation.y = idx === 0 ? 0.15 : -0.15;
-        noseGroup.add(sideFairing);
-
-        const greenStripe = new THREE.Mesh(greenStripeGeo, greenAccentMat);
-        greenStripe.position.set(xFair, 0.42, 0.68);
-        greenStripe.rotation.y = idx === 0 ? 0.15 : -0.15;
-        noseGroup.add(greenStripe);
-    });
-
-    bodyGroup.add(noseGroup);
-    bikeGroup.add(bodyGroup);
-
-    // E. Reflective Studio Floor
-    const floorGeo = new THREE.PlaneGeometry(50, 50);
-    floorGeo.rotateX(-Math.PI / 2);
-    const floorMat = new THREE.MeshStandardMaterial({
-        color: 0x060608,
-        metalness: 0.85,
-        roughness: 0.35,
-    });
-    const floor = new THREE.Mesh(floorGeo, floorMat);
-    floor.position.y = -0.88;
-    floor.receiveShadow = true;
-    scene.add(floor);
-
-    shadowDrop = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.6, 4.2),
-        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.65 })
-    );
-    shadowDrop.rotateX(-Math.PI / 2);
-    shadowDrop.position.y = -0.87;
-    scene.add(shadowDrop);
-        } catch (err) {
-            console.warn('WebGL init fallback:', err);
-            renderer = null;
-        }
+        return -1;
     }
 
     // 4. GSAP ScrollTrigger Integration across 500vh
-    let scrollProgress = 0;
-    let targetProgress = 0;
+    let currentFrame = 0;
+    let targetFrame = 0;
     let mouseNormX = 0;
     let mouseNormY = 0;
+    let parallaxX = 0;
+    let parallaxY = 0;
     let activeStage = 0;
+    let isScrollyInView = true;
+    let isPageVisible = !document.hidden;
+    let renderRafId = null;
 
     const container = document.getElementById('scrolly');
     const progressBar = document.getElementById('hud-bottom-progress');
@@ -2402,20 +1653,193 @@ window.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function drawSequenceFrame(forceRedraw) {
+        if (!canvas || !ctx) return;
+        const desiredIdx = Math.min(TOTAL_FRAMES - 1, Math.max(0, Math.round(currentFrame)));
+        const readyIdx = findNearestLoadedFrame(desiredIdx);
+        if (readyIdx < 0) return;
+
+        if (!forceRedraw && readyIdx === lastDrawnFrame && parallaxX === lastParallaxX && parallaxY === lastParallaxY) {
+            return;
+        }
+
+        const img = frameImages[readyIdx];
+        if (!img || !img.naturalWidth) return;
+
+        lastParallaxX = parallaxX;
+        lastParallaxY = parallaxY;
+
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const iw = img.naturalWidth;
+        const ih = img.naturalHeight;
+
+        ctx.fillStyle = '#070707';
+        ctx.fillRect(0, 0, cw, ch);
+
+        const canvasAspect = cw / ch;
+        const imgAspect = iw / ih;
+
+        if (canvasAspect >= imgAspect) {
+            // Desktop / landscape: crisp studio cover with gentle parallax
+            const scale = Math.max(cw / iw, ch / ih) * 1.03;
+            const drawW = iw * scale;
+            const drawH = ih * scale;
+            const dx = (cw - drawW) * 0.5 + parallaxX * canvasDpr;
+            const dy = (ch - drawH) * 0.5 + parallaxY * canvasDpr;
+            ctx.drawImage(img, dx, dy, drawW, drawH);
+        } else {
+            // Mobile / portrait: showcase full Ninja H2 in upper-middle viewport above bottom-aligned text
+            const drawW = Math.max(cw * 1.44, ch * imgAspect * 0.44);
+            const drawH = drawW / imgAspect;
+            const xFocus = 0.56;
+            const dx = cw * 0.5 - drawW * xFocus;
+            const dy = ch * 0.31 - drawH * 0.5;
+            ctx.drawImage(img, dx, dy, drawW, drawH);
+
+            // Smooth vertical edge blend into #070707 portrait studio backdrop
+            const fadeH = Math.max(36, drawH * 0.20);
+            const topGrad = ctx.createLinearGradient(0, dy, 0, dy + fadeH);
+            topGrad.addColorStop(0, '#070707');
+            topGrad.addColorStop(1, 'rgba(7,7,7,0)');
+            ctx.fillStyle = topGrad;
+            ctx.fillRect(0, Math.max(0, dy - 2), cw, fadeH + 2);
+
+            const botY = dy + drawH;
+            const botGrad = ctx.createLinearGradient(0, botY - fadeH, 0, botY);
+            botGrad.addColorStop(0, 'rgba(7,7,7,0)');
+            botGrad.addColorStop(1, '#070707');
+            ctx.fillStyle = botGrad;
+            ctx.fillRect(0, botY - fadeH, cw, fadeH + 2);
+        }
+
+        lastDrawnFrame = readyIdx;
+    }
+
+    function tickSequence() {
+        renderRafId = null;
+        if (!isScrollyInView || !isPageVisible) return;
+
+        const targetPX = isMobile ? 0 : -mouseNormX * 12;
+        const targetPY = isMobile ? 0 : -mouseNormY * 7;
+
+        const frameDiff = targetFrame - currentFrame;
+        const pxDiff = targetPX - parallaxX;
+        const pyDiff = targetPY - parallaxY;
+
+        currentFrame += frameDiff * 0.26;
+        parallaxX += pxDiff * 0.12;
+        parallaxY += pyDiff * 0.12;
+
+        if (Math.abs(frameDiff) < 0.02) currentFrame = targetFrame;
+        if (Math.abs(pxDiff) < 0.08) parallaxX = targetPX;
+        if (Math.abs(pyDiff) < 0.08) parallaxY = targetPY;
+
+        drawSequenceFrame(false);
+
+        const stillMoving =
+            Math.abs(targetFrame - currentFrame) >= 0.02 ||
+            Math.abs(targetPX - parallaxX) >= 0.08 ||
+            Math.abs(targetPY - parallaxY) >= 0.08;
+
+        if (stillMoving) {
+            renderRafId = requestAnimationFrame(tickSequence);
+        }
+    }
+
+    function requestSequenceRender() {
+        if (!ctx || !isScrollyInView || !isPageVisible) return;
+        if (renderRafId === null) {
+            renderRafId = requestAnimationFrame(tickSequence);
+        }
+    }
+
+    // Load Frame 0 immediately, then anchor frames + rest in controlled batches
+    function loadFrame(idx, highPriority, onDone) {
+        if (frameImages[idx]) {
+            if (onDone) onDone();
+            return;
+        }
+        const img = new Image();
+        img.decoding = 'async';
+        if (highPriority && 'fetchPriority' in img) {
+            img.fetchPriority = 'high';
+        }
+        frameImages[idx] = img;
+        img.onload = function () {
+            frameLoaded[idx] = true;
+            if (idx === 0) {
+                clearTimeout(preloaderFallback);
+                dismissPreloader();
+                drawSequenceFrame(false);
+            } else if (Math.abs(idx - Math.round(currentFrame)) <= 2) {
+                requestSequenceRender();
+            }
+            if (onDone) onDone();
+        };
+        img.onerror = function () {
+            if (idx === 0) {
+                clearTimeout(preloaderFallback);
+                dismissPreloader();
+            }
+            if (onDone) onDone();
+        };
+        img.src = frameUrl(idx);
+    }
+
+    function startProgressivePreload() {
+        const anchors = [12, 24, 36, 48, 60, 71, 6, 18, 30, 42, 54, 66];
+        const seen = new Set([0]);
+        const queue = [];
+        anchors.forEach(i => {
+            if (i >= 0 && i < TOTAL_FRAMES && !seen.has(i)) {
+                seen.add(i);
+                queue.push(i);
+            }
+        });
+        for (let i = 1; i < TOTAL_FRAMES; i++) {
+            if (!seen.has(i)) {
+                seen.add(i);
+                queue.push(i);
+            }
+        }
+
+        let cursor = 0;
+        const MAX_CONCURRENT = 6;
+        function pump() {
+            while (cursor < queue.length && activeRequests < MAX_CONCURRENT) {
+                const idx = queue[cursor++];
+                activeRequests++;
+                loadFrame(idx, false, () => {
+                    activeRequests--;
+                    pump();
+                });
+            }
+        }
+        let activeRequests = 0;
+        pump();
+    }
+
+    sizeSequenceCanvas();
+    loadFrame(0, true, startProgressivePreload);
+
     if (hasGSAP && container) {
         window.scrollyST = ScrollTrigger.create({
             trigger: container,
             start: 'top top',
             end: '+=450%',
             pin: true,
-            scrub: 0.5,
+            scrub: 0.35,
             onUpdate: (self) => {
-                targetProgress = self.progress;
-                if (targetProgress < 0.20) {
+                const p = self.progress;
+                targetFrame = Math.min(TOTAL_FRAMES - 1, Math.max(0, p * (TOTAL_FRAMES - 1)));
+                requestSequenceRender();
+
+                if (p < 0.20) {
                     setStoryStage(0);
-                } else if (targetProgress < 0.50) {
+                } else if (p < 0.50) {
                     setStoryStage(1);
-                } else if (targetProgress < 0.80) {
+                } else if (p < 0.80) {
                     setStoryStage(2);
                 } else {
                     setStoryStage(3);
@@ -2427,6 +1851,7 @@ window.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('mousemove', (e) => {
         mouseNormX = (e.clientX * invViewportWidth - 0.5) * 2;
         mouseNormY = (e.clientY * invViewportHeight - 0.5) * 2;
+        if (!isMobile) requestSequenceRender();
     }, { passive: true });
 
     window.addEventListener('touchmove', (e) => {
@@ -2436,112 +1861,19 @@ window.addEventListener('DOMContentLoaded', function () {
         }
     }, { passive: true });
 
-    // 5. 3D Render Loop (pauses automatically when #scrolly is offscreen or tab hidden)
     window.mandorMusicPlaying = false;
-    let isScrollyInView = true;
-    let isPageVisible = !document.hidden;
-    let renderRafId = null;
-
-    function renderFrame() {
-        if (!renderer || !scene || !camera || !bikeGroup) return;
-
-        scrollProgress += (targetProgress - scrollProgress) * 0.08;
-
-        let targetRotY = 0;
-        let targetPosX = 0;
-        let targetPosZ = 0;
-        let targetCamY = 0.55;
-        const targetCamDist = isMobile ? 6.4 : 5.2;
-
-        if (scrollProgress < 0.20) {
-            const p = scrollProgress / 0.20;
-            targetRotY = p * 0.15;
-            targetCamY = 0.55 - p * 0.1;
-        } else if (scrollProgress < 0.50) {
-            const p = (scrollProgress - 0.20) / 0.30;
-            targetRotY = 0.15 + p * 0.85;
-            targetPosX = isMobile ? 0 : p * 1.35;
-            targetPosZ = p * 0.2;
-            targetCamY = 0.45 + p * 0.15;
-        } else if (scrollProgress < 0.80) {
-            const p = (scrollProgress - 0.50) / 0.30;
-            targetRotY = 1.0 + p * 1.6;
-            targetPosX = isMobile ? 0 : 1.35 - p * 1.35;
-            targetPosZ = 0.2 - p * 0.3;
-            targetCamY = 0.6 + p * 0.1;
-        } else {
-            const p = (scrollProgress - 0.80) / 0.20;
-            targetRotY = 2.6 + p * 0.55;
-            targetPosZ = -0.1 - p * 0.4;
-            targetCamY = 0.7;
-        }
-
-        const mouseParallaxX = mouseNormX * 0.25;
-        const mouseParallaxY = mouseNormY * 0.15;
-
-        bikeGroup.rotation.y += (targetRotY + mouseParallaxX - bikeGroup.rotation.y) * 0.08;
-        bikeGroup.rotation.x += (mouseParallaxY * 0.1 - bikeGroup.rotation.x) * 0.08;
-
-        bikeGroup.position.x += (targetPosX - bikeGroup.position.x) * 0.08;
-        bikeGroup.position.z += (targetPosZ - bikeGroup.position.z) * 0.08;
-
-        shadowDrop.position.x = bikeGroup.position.x;
-        shadowDrop.rotation.z = -bikeGroup.rotation.y;
-
-        camera.position.y += (targetCamY - mouseParallaxY * 0.2 - camera.position.y) * 0.08;
-        camera.position.z += (targetCamDist - camera.position.z) * 0.08;
-
-        const scrollDeltaSpeed = Math.abs(targetProgress - scrollProgress) * 18;
-        const idleSpin = window.mandorMusicPlaying === true ? 0.06 : 0.015;
-        frontWheelRotator.rotation.x += idleSpin + scrollDeltaSpeed;
-        rearWheelRotator.rotation.x += idleSpin + scrollDeltaSpeed;
-
-        frontFill.position.x = mouseNormX * 3;
-        frontFill.position.y = 2.2 - mouseNormY * 2;
-
-        renderer.render(scene, camera);
-    }
-
-    function animate() {
-        if (!isScrollyInView || !isPageVisible || !renderer) {
-            renderRafId = null;
-            return;
-        }
-        renderFrame();
-        renderRafId = requestAnimationFrame(animate);
-    }
-
-    function syncRenderLoop() {
-        if (!renderer) return;
-        if (isScrollyInView && isPageVisible) {
-            if (renderRafId === null) {
-                renderRafId = requestAnimationFrame(animate);
-            }
-        } else if (renderRafId !== null) {
-            cancelAnimationFrame(renderRafId);
-            renderRafId = null;
-        }
-    }
-
-    if (renderer) {
-        renderFrame();
-        syncRenderLoop();
-    }
-
-    clearTimeout(preloaderFallback);
-    dismissPreloader();
 
     if (container && 'IntersectionObserver' in window) {
         const scrollyObserver = new IntersectionObserver((entries) => {
             isScrollyInView = entries[0].isIntersecting;
-            syncRenderLoop();
+            if (isScrollyInView) requestSequenceRender();
         }, { rootMargin: '150px 0px', threshold: 0 });
         scrollyObserver.observe(container);
     }
 
     document.addEventListener('visibilitychange', () => {
         isPageVisible = !document.hidden;
-        syncRenderLoop();
+        if (isPageVisible && isScrollyInView) requestSequenceRender();
     });
 
     // 6. Cached Section Metrics, GPU Progress Bar & Zero-Reflow ScrollSpy
@@ -2574,13 +1906,8 @@ window.addEventListener('DOMContentLoaded', function () {
         invViewportWidth = 1 / Math.max(1, viewportWidth);
         invViewportHeight = 1 / Math.max(1, viewportHeight);
 
-        if (renderer && camera) {
-            camera.aspect = viewportWidth / viewportHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(viewportWidth, viewportHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
-            renderFrame();
-        }
+        sizeSequenceCanvas();
+        drawSequenceFrame(false);
 
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
