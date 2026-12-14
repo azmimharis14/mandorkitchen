@@ -1581,8 +1581,8 @@ window.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // 3. Blender Cycles RTX Ray-Traced Frame Sequence Engine (72 WebP Frames)
-    const TOTAL_FRAMES = 72;
+    // 3. Blender Cycles RTX Ray-Traced Frame Sequence Engine (180 WebP Frames @ 144Hz Smooth)
+    const TOTAL_FRAMES = 180;
     let viewportWidth = window.innerWidth;
     let viewportHeight = window.innerHeight;
     let isMobile = viewportWidth < 768;
@@ -1594,8 +1594,14 @@ window.addEventListener('DOMContentLoaded', function () {
     let canvasDpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
     const frameImages = new Array(TOTAL_FRAMES);
+    const frameBitmaps = new Array(TOTAL_FRAMES);
     const frameLoaded = new Array(TOTAL_FRAMES).fill(false);
-    let lastDrawnFrame = -1;
+    const activeBitmapQueue = [];
+    const maxCachedBitmaps = isMobile ? 42 : TOTAL_FRAMES;
+
+    let lastDrawnFloat = -1;
+    let lastDrawnLo = -1;
+    let lastDrawnHi = -1;
     let lastParallaxX = NaN;
     let lastParallaxY = NaN;
 
@@ -1608,7 +1614,8 @@ window.addEventListener('DOMContentLoaded', function () {
         canvasDpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
         canvas.width = Math.max(1, Math.round(viewportWidth * canvasDpr));
         canvas.height = Math.max(1, Math.round(viewportHeight * canvasDpr));
-        lastDrawnFrame = -1;
+        lastDrawnFloat = -1;
+        lastDrawnLo = -1;
     }
 
     function findNearestLoadedFrame(targetIdx) {
@@ -1622,6 +1629,31 @@ window.addEventListener('DOMContentLoaded', function () {
         return -1;
     }
 
+    function registerBitmap(idx, bmp) {
+        frameBitmaps[idx] = bmp;
+        activeBitmapQueue.push(idx);
+        if (activeBitmapQueue.length > maxCachedBitmaps) {
+            // Evict the cached bitmap farthest from the current scroll frame
+            let farthestPos = 0;
+            let maxDist = -1;
+            const cur = Math.round(currentFrame);
+            for (let i = 0; i < activeBitmapQueue.length; i++) {
+                const candidate = activeBitmapQueue[i];
+                if (candidate === idx || candidate === 0) continue;
+                const d = Math.abs(candidate - cur);
+                if (d > maxDist) {
+                    maxDist = d;
+                    farthestPos = i;
+                }
+            }
+            const evictIdx = activeBitmapQueue.splice(farthestPos, 1)[0];
+            if (frameBitmaps[evictIdx]) {
+                frameBitmaps[evictIdx].close();
+                frameBitmaps[evictIdx] = null;
+            }
+        }
+    }
+
     // 4. GSAP ScrollTrigger Integration across 500vh
     let currentFrame = 0;
     let targetFrame = 0;
@@ -1633,6 +1665,7 @@ window.addEventListener('DOMContentLoaded', function () {
     let isScrollyInView = true;
     let isPageVisible = !document.hidden;
     let renderRafId = null;
+    let lastTickTime = 0;
 
     const container = document.getElementById('scrolly');
     const progressBar = document.getElementById('hud-bottom-progress');
@@ -1653,51 +1686,87 @@ window.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function getDrawSource(idx) {
+        if (idx < 0) return null;
+        return frameBitmaps[idx] || frameImages[idx] || null;
+    }
+
+    function getSourceDims(src) {
+        if (!src) return null;
+        const w = src.width || src.naturalWidth || 0;
+        const h = src.height || src.naturalHeight || 0;
+        return w > 0 && h > 0 ? { w, h } : null;
+    }
+
     function drawSequenceFrame(forceRedraw) {
         if (!canvas || !ctx) return;
-        const desiredIdx = Math.min(TOTAL_FRAMES - 1, Math.max(0, Math.round(currentFrame)));
-        const readyIdx = findNearestLoadedFrame(desiredIdx);
-        if (readyIdx < 0) return;
+        const clamped = Math.min(TOTAL_FRAMES - 1, Math.max(0, currentFrame));
+        const loIdx = Math.floor(clamped);
+        const hiIdx = Math.min(TOTAL_FRAMES - 1, loIdx + 1);
+        const frac = clamped - loIdx;
 
-        if (!forceRedraw && readyIdx === lastDrawnFrame && parallaxX === lastParallaxX && parallaxY === lastParallaxY) {
+        const readyLo = findNearestLoadedFrame(loIdx);
+        if (readyLo < 0) return;
+        const readyHi = findNearestLoadedFrame(hiIdx);
+
+        if (
+            !forceRedraw &&
+            Math.abs(clamped - lastDrawnFloat) < 0.002 &&
+            readyLo === lastDrawnLo &&
+            readyHi === lastDrawnHi &&
+            parallaxX === lastParallaxX &&
+            parallaxY === lastParallaxY
+        ) {
             return;
         }
 
-        const img = frameImages[readyIdx];
-        if (!img || !img.naturalWidth) return;
+        const srcLo = getDrawSource(readyLo);
+        const dims = getSourceDims(srcLo);
+        if (!srcLo || !dims) return;
 
         lastParallaxX = parallaxX;
         lastParallaxY = parallaxY;
 
         const cw = canvas.width;
         const ch = canvas.height;
-        const iw = img.naturalWidth;
-        const ih = img.naturalHeight;
+        const iw = dims.w;
+        const ih = dims.h;
 
+        ctx.globalAlpha = 1.0;
         ctx.fillStyle = '#070707';
         ctx.fillRect(0, 0, cw, ch);
 
         const canvasAspect = cw / ch;
         const imgAspect = iw / ih;
+        let dx, dy, drawW, drawH;
 
         if (canvasAspect >= imgAspect) {
-            // Desktop / landscape: crisp studio cover with gentle parallax
             const scale = Math.max(cw / iw, ch / ih) * 1.03;
-            const drawW = iw * scale;
-            const drawH = ih * scale;
-            const dx = (cw - drawW) * 0.5 + parallaxX * canvasDpr;
-            const dy = (ch - drawH) * 0.5 + parallaxY * canvasDpr;
-            ctx.drawImage(img, dx, dy, drawW, drawH);
+            drawW = iw * scale;
+            drawH = ih * scale;
+            dx = (cw - drawW) * 0.5 + parallaxX * canvasDpr;
+            dy = (ch - drawH) * 0.5 + parallaxY * canvasDpr;
         } else {
-            // Mobile / portrait: showcase full Ninja H2 in upper-middle viewport above bottom-aligned text
-            const drawW = Math.max(cw * 1.44, ch * imgAspect * 0.44);
-            const drawH = drawW / imgAspect;
+            drawW = Math.max(cw * 1.44, ch * imgAspect * 0.44);
+            drawH = drawW / imgAspect;
             const xFocus = 0.56;
-            const dx = cw * 0.5 - drawW * xFocus;
-            const dy = ch * 0.31 - drawH * 0.5;
-            ctx.drawImage(img, dx, dy, drawW, drawH);
+            dx = cw * 0.5 - drawW * xFocus;
+            dy = ch * 0.31 - drawH * 0.5;
+        }
 
-            // Smooth vertical edge blend into #070707 portrait studio backdrop
+        ctx.drawImage(srcLo, dx, dy, drawW, drawH);
+
+        // Sub-frame temporal blend eliminates stepping at 120Hz/144Hz+ refresh rates
+        if (readyHi >= 0 && readyHi !== readyLo && frac > 0.01 && frac < 0.99) {
+            const srcHi = getDrawSource(readyHi);
+            if (srcHi && getSourceDims(srcHi)) {
+                ctx.globalAlpha = frac;
+                ctx.drawImage(srcHi, dx, dy, drawW, drawH);
+                ctx.globalAlpha = 1.0;
+            }
+        }
+
+        if (canvasAspect < imgAspect) {
             const fadeH = Math.max(36, drawH * 0.20);
             const topGrad = ctx.createLinearGradient(0, dy, 0, dy + fadeH);
             topGrad.addColorStop(0, '#070707');
@@ -1713,37 +1782,50 @@ window.addEventListener('DOMContentLoaded', function () {
             ctx.fillRect(0, botY - fadeH, cw, fadeH + 2);
         }
 
-        lastDrawnFrame = readyIdx;
+        lastDrawnFloat = clamped;
+        lastDrawnLo = readyLo;
+        lastDrawnHi = readyHi;
     }
 
-    function tickSequence() {
+    function tickSequence(now) {
         renderRafId = null;
-        if (!isScrollyInView || !isPageVisible) return;
+        if (!isScrollyInView || !isPageVisible) {
+            lastTickTime = 0;
+            return;
+        }
+
+        const dt = lastTickTime > 0 ? Math.min(0.05, (now - lastTickTime) / 1000) : (1 / 144);
+        lastTickTime = now;
 
         const targetPX = isMobile ? 0 : -mouseNormX * 12;
         const targetPY = isMobile ? 0 : -mouseNormY * 7;
+
+        const frameAlpha = 1 - Math.exp(-22 * dt);
+        const pxAlpha = 1 - Math.exp(-12 * dt);
 
         const frameDiff = targetFrame - currentFrame;
         const pxDiff = targetPX - parallaxX;
         const pyDiff = targetPY - parallaxY;
 
-        currentFrame += frameDiff * 0.26;
-        parallaxX += pxDiff * 0.12;
-        parallaxY += pyDiff * 0.12;
+        currentFrame += frameDiff * frameAlpha;
+        parallaxX += pxDiff * pxAlpha;
+        parallaxY += pyDiff * pxAlpha;
 
-        if (Math.abs(frameDiff) < 0.02) currentFrame = targetFrame;
-        if (Math.abs(pxDiff) < 0.08) parallaxX = targetPX;
-        if (Math.abs(pyDiff) < 0.08) parallaxY = targetPY;
+        if (Math.abs(targetFrame - currentFrame) < 0.002) currentFrame = targetFrame;
+        if (Math.abs(targetPX - parallaxX) < 0.05) parallaxX = targetPX;
+        if (Math.abs(targetPY - parallaxY) < 0.05) parallaxY = targetPY;
 
         drawSequenceFrame(false);
 
         const stillMoving =
-            Math.abs(targetFrame - currentFrame) >= 0.02 ||
-            Math.abs(targetPX - parallaxX) >= 0.08 ||
-            Math.abs(targetPY - parallaxY) >= 0.08;
+            Math.abs(targetFrame - currentFrame) >= 0.002 ||
+            Math.abs(targetPX - parallaxX) >= 0.05 ||
+            Math.abs(targetPY - parallaxY) >= 0.05;
 
         if (stillMoving) {
             renderRafId = requestAnimationFrame(tickSequence);
+        } else {
+            lastTickTime = 0;
         }
     }
 
@@ -1754,7 +1836,7 @@ window.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Load Frame 0 immediately, then anchor frames + rest in controlled batches
+    // Load Frame 0 immediately, pre-decode into GPU ImageBitmap, then stream remaining frames
     function loadFrame(idx, highPriority, onDone) {
         if (frameImages[idx]) {
             if (onDone) onDone();
@@ -1766,16 +1848,33 @@ window.addEventListener('DOMContentLoaded', function () {
             img.fetchPriority = 'high';
         }
         frameImages[idx] = img;
-        img.onload = function () {
+
+        function markReady(bmp) {
+            if (bmp) registerBitmap(idx, bmp);
             frameLoaded[idx] = true;
             if (idx === 0) {
                 clearTimeout(preloaderFallback);
                 dismissPreloader();
-                drawSequenceFrame(false);
-            } else if (Math.abs(idx - Math.round(currentFrame)) <= 2) {
+                drawSequenceFrame(true);
+            } else if (Math.abs(idx - Math.round(currentFrame)) <= 3) {
                 requestSequenceRender();
             }
             if (onDone) onDone();
+        }
+
+        img.onload = function () {
+            const decodeAndUpload = () => {
+                if (typeof createImageBitmap === 'function') {
+                    createImageBitmap(img).then(markReady).catch(() => markReady(null));
+                } else {
+                    markReady(null);
+                }
+            };
+            if (typeof img.decode === 'function') {
+                img.decode().then(decodeAndUpload).catch(decodeAndUpload);
+            } else {
+                decodeAndUpload();
+            }
         };
         img.onerror = function () {
             if (idx === 0) {
@@ -1788,7 +1887,7 @@ window.addEventListener('DOMContentLoaded', function () {
     }
 
     function startProgressivePreload() {
-        const anchors = [12, 24, 36, 48, 60, 71, 6, 18, 30, 42, 54, 66];
+        const anchors = [30, 60, 90, 120, 150, 179, 15, 45, 75, 105, 135, 165];
         const seen = new Set([0]);
         const queue = [];
         anchors.forEach(i => {
@@ -1805,7 +1904,8 @@ window.addEventListener('DOMContentLoaded', function () {
         }
 
         let cursor = 0;
-        const MAX_CONCURRENT = 6;
+        const MAX_CONCURRENT = 8;
+        let activeRequests = 0;
         function pump() {
             while (cursor < queue.length && activeRequests < MAX_CONCURRENT) {
                 const idx = queue[cursor++];
@@ -1816,7 +1916,6 @@ window.addEventListener('DOMContentLoaded', function () {
                 });
             }
         }
-        let activeRequests = 0;
         pump();
     }
 
@@ -1829,7 +1928,7 @@ window.addEventListener('DOMContentLoaded', function () {
             start: 'top top',
             end: '+=450%',
             pin: true,
-            scrub: 0.35,
+            scrub: true,
             onUpdate: (self) => {
                 const p = self.progress;
                 targetFrame = Math.min(TOTAL_FRAMES - 1, Math.max(0, p * (TOTAL_FRAMES - 1)));
