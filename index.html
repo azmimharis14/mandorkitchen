@@ -1149,8 +1149,8 @@
 
         <nav class="hud-nav">
             <a class="hud-nav-link" href="#creed">THE CREED</a>
-            <a class="hud-nav-link" href="#garage">GARAGE</a>
             <a class="hud-nav-link" href="#journeys">JOURNEYS</a>
+            <a class="hud-nav-link" href="#garage">GARAGE</a>
             <a class="hud-nav-link" href="#crew">THE CREW</a>
         </nav>
 
@@ -1921,6 +1921,8 @@ window.addEventListener('DOMContentLoaded', function () {
         pump();
     }
 
+    let isScrollSpyReady = false;
+
     sizeSequenceCanvas();
     loadFrame(0, true, startProgressivePreload);
 
@@ -1944,6 +1946,10 @@ window.addEventListener('DOMContentLoaded', function () {
                     setStoryStage(2);
                 } else {
                     setStoryStage(3);
+                }
+
+                if (typeof syncNavFromScroll === 'function') {
+                    syncNavFromScroll(self.scroll ? self.scroll() : window.scrollY);
                 }
             }
         });
@@ -1992,8 +1998,10 @@ window.addEventListener('DOMContentLoaded', function () {
 
     function updateSectionMetrics() {
         const scrollY = window.scrollY;
-        sectionMetrics.pinEnd = window.scrollyST ? window.scrollyST.end : (viewportHeight * 4.5);
-        sectionMetrics.garageTop = garageEl ? Math.round(garageEl.getBoundingClientRect().top + scrollY) : (sectionMetrics.pinEnd + viewportHeight);
+        const stEnd = window.scrollyST ? window.scrollyST.end : (viewportHeight * 4.5);
+        sectionMetrics.pinEnd = stEnd;
+        sectionMetrics.journeysTop = Math.round(stEnd * 0.50);
+        sectionMetrics.garageTop = garageEl ? Math.round(garageEl.getBoundingClientRect().top + scrollY) : (stEnd + viewportHeight);
         sectionMetrics.crewTop = crewEl ? Math.round(crewEl.getBoundingClientRect().top + scrollY) : (sectionMetrics.garageTop + 900);
         sectionMetrics.prospectTop = prospectEl ? Math.round(prospectEl.getBoundingClientRect().top + scrollY) : (sectionMetrics.crewTop + 700);
         sectionMetrics.maxScroll = Math.max(1, document.documentElement.scrollHeight - viewportHeight);
@@ -2019,6 +2027,13 @@ window.addEventListener('DOMContentLoaded', function () {
 
     if (hasGSAP) {
         ScrollTrigger.addEventListener('refresh', updateSectionMetrics);
+    }
+    if ('ResizeObserver' in window && document.body) {
+        const bodyResizeObserver = new ResizeObserver(updateSectionMetrics);
+        bodyResizeObserver.observe(document.body);
+    }
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateSectionMetrics);
     }
     window.addEventListener('load', updateSectionMetrics);
     updateSectionMetrics();
@@ -2173,19 +2188,49 @@ window.addEventListener('DOMContentLoaded', function () {
         } else if (targetHash === '#journeys') {
             return Math.round(sectionMetrics.pinEnd * 0.65);
         } else if (targetHash === '#garage') {
-            return sectionMetrics.garageTop;
+            return Math.min(sectionMetrics.garageTop, sectionMetrics.maxScroll);
         } else if (targetHash === '#crew') {
-            return sectionMetrics.crewTop;
+            return Math.min(sectionMetrics.crewTop, sectionMetrics.maxScroll);
         } else if (targetHash === '#prospect') {
-            return sectionMetrics.prospectTop;
+            return Math.min(sectionMetrics.prospectTop, sectionMetrics.maxScroll);
         }
         return 0;
     }
 
+    let navLockHash = null;
+    let navLockTargetY = 0;
+    let navLockTimer = null;
+
+    function clearNavLock() {
+        navLockHash = null;
+        if (navLockTimer) {
+            clearTimeout(navLockTimer);
+            navLockTimer = null;
+        }
+    }
+
+    window.addEventListener('wheel', clearNavLock, { passive: true });
+    window.addEventListener('touchstart', clearNavLock, { passive: true });
+    window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ', 'Home', 'End'].includes(e.key)) {
+            clearNavLock();
+        }
+    }, { passive: true });
+
     function navigateToSection(targetHash) {
         updateSectionMetrics();
         const targetY = getTargetScrollPosition(targetHash);
-        setActiveNav(targetHash);
+        const resolvedHash = targetHash === '#scrolly' ? '#creed' : targetHash;
+
+        navLockHash = resolvedHash;
+        navLockTargetY = targetY;
+        clearTimeout(navLockTimer);
+        navLockTimer = setTimeout(() => {
+            navLockHash = null;
+            onScrollUpdate(window.scrollY);
+        }, 1350);
+
+        setActiveNav(resolvedHash);
 
         if (lenis) {
             if (lenis.isStopped) lenis.start();
@@ -2229,32 +2274,49 @@ window.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    function onScrollUpdate(scrollY) {
+    function syncNavFromScroll(scrollY) {
+        if (!isScrollSpyReady) return;
         if (progressBar) {
             const ratio = Math.min(1, Math.max(0, scrollY / sectionMetrics.maxScroll));
             progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
         }
 
-        if (scrollY >= sectionMetrics.prospectTop - 180) {
+        if (navLockHash) {
+            if (Math.abs(scrollY - navLockTargetY) <= 16) {
+                clearNavLock();
+            } else {
+                return;
+            }
+        }
+
+        const focusOffset = Math.round(viewportHeight * 0.38);
+        const focusLine = scrollY + focusOffset;
+        const atBottom = scrollY >= sectionMetrics.maxScroll - 12;
+
+        if (atBottom || focusLine >= sectionMetrics.prospectTop) {
             setActiveNav('#prospect');
-        } else if (scrollY >= sectionMetrics.crewTop - 180) {
+        } else if (focusLine >= sectionMetrics.crewTop) {
             setActiveNav('#crew');
-        } else if (scrollY >= sectionMetrics.garageTop - 180) {
+        } else if (focusLine >= sectionMetrics.garageTop) {
             setActiveNav('#garage');
-        } else if (scrollY >= sectionMetrics.pinEnd * 0.45 && scrollY < sectionMetrics.pinEnd) {
+        } else if ((window.scrollyST && window.scrollyST.progress >= 0.50) || scrollY >= sectionMetrics.pinEnd * 0.50) {
             setActiveNav('#journeys');
         } else {
             setActiveNav('#creed');
         }
     }
 
+    function onScrollUpdate(scrollY) {
+        syncNavFromScroll(scrollY);
+    }
+
+    window.addEventListener('scroll', () => onScrollUpdate(window.scrollY), { passive: true });
     if (lenis) {
         lenis.on('scroll', ({ scroll }) => onScrollUpdate(scroll));
-    } else {
-        window.addEventListener('scroll', () => onScrollUpdate(window.scrollY), { passive: true });
     }
 
     // Initial state
+    isScrollSpyReady = true;
     setActiveNav('#creed');
     onScrollUpdate(window.scrollY);
 
