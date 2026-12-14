@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="PAK MANDOR — Komunitas motor & circle riding mahasiswa Telkom University Bandung. Ruang persaudaraan roda dua, custom build, keselamatan berkendara, dan arsip perjalanan Bandung.">
+    <meta name="description" content="PAK MANDOR — Komunitas motor & circle riding Bandung. Ruang persaudaraan roda dua, custom build, keselamatan berkendara, dan arsip perjalanan Bandung.">
     <meta name="theme-color" content="#070707">
     <meta property="og:type" content="website">
     <meta property="og:title" content="PAK MANDOR — Official Scrollytelling Experience">
-    <meta property="og:description" content="Komunitas motor & circle riding mahasiswa Telkom University Bandung. Ride As One. Stand Forever.">
+    <meta property="og:description" content="Komunitas motor & circle riding Bandung. Ride As One. Stand Forever.">
     <meta property="og:image" content="dok10.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <title>PAK MANDOR — Official Scrollytelling Experience</title>
@@ -21,10 +21,13 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap Icons & Deferred Swiper CSS (below-the-fold carousel) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <!-- Bootstrap Icons & Deferred Swiper CSS (non-blocking for fast mobile paint) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"></noscript>
+    <noscript>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    </noscript>
 
     <style>
         /* ====================================================================
@@ -325,29 +328,6 @@
         .hud-social-btn:hover {
             color: var(--accent-crimson);
             transform: scale(1.18);
-        }
-
-        /* Audio Ambient Toggle */
-        .hud-audio-btn {
-            background: rgba(18, 18, 20, 0.75);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--border-card);
-            color: var(--text-primary);
-            padding: 10px;
-            border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.15rem;
-            transition: border-color 0.25s, color 0.25s, box-shadow 0.25s, transform 0.25s;
-        }
-
-        .hud-audio-btn.playing {
-            border-color: var(--accent-crimson);
-            color: var(--accent-crimson);
-            box-shadow: var(--accent-glow);
         }
 
         /* Scroll To Explore Indicator */
@@ -1104,14 +1084,19 @@
             font-weight: 500;
         }
 
-        /* --- MOBILE RESPONSIVE TWEAKS --- */
+        /* --- MOBILE & LOW-END DEVICE OPTIMIZATIONS --- */
         @media (max-width: 900px) {
-            .hud-header { padding: 0 20px; }
+            .hud-header {
+                padding: 0 20px;
+                background: rgba(7, 7, 7, 0.94);
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
             .hud-nav { display: none; }
             .hud-right-bar { display: none; }
             .hud-scroll-explore { display: none; }
             .canvas-vignette {
-                background: linear-gradient(180deg, rgba(7, 7, 7, 0.25) 0%, transparent 25%, rgba(7, 7, 7, 0.72) 52%, rgba(7, 7, 7, 0.94) 78%, #070707 100%);
+                background: linear-gradient(180deg, #070707 0%, rgba(7, 7, 7, 0.85) 11%, rgba(7, 7, 7, 0) 24%, rgba(7, 7, 7, 0) 39%, rgba(7, 7, 7, 0.84) 48%, #070707 58%);
             }
             .overlay-layer, .story-pane {
                 padding: 0 24px 48px;
@@ -1121,6 +1106,17 @@
             .pane-ignition p { font-size: 0.94rem; margin-bottom: 18px; }
             .pane-side-specs h2 { font-size: clamp(2rem, 8.5vw, 2.8rem); margin-bottom: 10px; }
             .pane-side-specs p { font-size: 0.9rem; margin-bottom: 14px; }
+            .spec-hud-card, .division-card, .prospect-card {
+                background: rgba(16, 16, 20, 0.94);
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+            .lightbox-overlay {
+                background: rgba(0, 0, 0, 0.96);
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+            .swiper-slide { box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65); }
             .spec-hud-card { padding: 12px 16px; min-width: 0; }
             .section-container { padding: 70px 20px; }
             .massive-stat-title { font-size: 2.2rem; }
@@ -1165,14 +1161,9 @@
 
     <!-- Right Floating Bar -->
     <aside class="hud-right-bar">
-        <a href="https://maps.app.goo.gl/yB9Szj77yx2RWXoR6" target="_blank" rel="noopener noreferrer" class="hud-social-btn" title="Lokasi Telkom University" aria-label="Lokasi Telkom University"><i class="bi bi-geo-alt"></i></a>
+        <a href="https://maps.google.com/?q=Bandung,+Jawa+Barat" target="_blank" rel="noopener noreferrer" class="hud-social-btn" title="Basecamp Bandung" aria-label="Basecamp Bandung"><i class="bi bi-geo-alt"></i></a>
         <a href="https://www.instagram.com/_pakmandor/" target="_blank" rel="noopener noreferrer" class="hud-social-btn" title="Instagram @_pakmandor" aria-label="Instagram @_pakmandor"><i class="bi bi-instagram"></i></a>
         <a href="https://api.whatsapp.com/send/?phone=6281343139894" target="_blank" rel="noopener noreferrer" class="hud-social-btn" title="WhatsApp Admin" aria-label="WhatsApp Admin"><i class="bi bi-whatsapp"></i></a>
-        
-        <!-- Audio Ambient Toggle -->
-        <button class="hud-audio-btn" id="audioToggleBtn" title="Soundtrack Toggle (Brodyaga.mp3)" aria-label="Putar atau matikan musik latar">
-            <i class="bi bi-volume-mute" id="audioIcon"></i>
-        </button>
     </aside>
 
     <!-- Bottom Scroll Indicator -->
@@ -1190,7 +1181,7 @@
          3. PINNED SCROLLYTELLING CONTAINER (THREE.JS 3D SUPERBIKE)
          ==================================================================== -->
     <div class="scrolly-section" id="scrolly">
-        <!-- Real-time Three.js 3D WebGL Canvas -->
+        <!-- Ray-traced Ninja H2 Scrollytelling Canvas -->
         <canvas id="webgl-canvas"></canvas>
         <div class="canvas-vignette"></div>
 
@@ -1198,7 +1189,7 @@
         <div class="overlay-layer">
             <!-- Phase 1 (0% - 20%): Hero title motor club + lampu depan motor menyala -->
             <div class="story-pane pane-ignition active" id="pane-1">
-                <span class="eyebrow-red">EST. 2024 • TELKOM UNIVERSITY BANDUNG</span>
+                <span class="eyebrow-red">EST. 2024 • BANDUNG</span>
                 <h1>RIDE AS ONE.<br>STAND FOREVER.</h1>
                 <p>Lebih dari sekadar roda dua di atas aspal. Kami adalah ikatan persaudaraan, dedikasi pada mesin kustom, dan kebebasan menjelajah jalanan tanpa batas.</p>
                 <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-crimson); background: rgba(225,29,72,0.12); border: 1px solid rgba(225,29,72,0.35); padding: 7px 16px; border-radius: 999px; width: fit-content;">
@@ -1249,9 +1240,9 @@
 
             <!-- Phase 4 (80% - 100%): Motor kembali ke posisi gagah + Call to Action "Join The Ride" -->
             <div class="story-pane pane-cta-join" id="pane-4">
-                <span class="eyebrow-red">NIGHT RUN READY • TELKOM UNIVERSITY</span>
+                <span class="eyebrow-red">NIGHT RUN READY • BANDUNG</span>
                 <h1>JOIN THE RIDE.</h1>
-                <p>Buka jalanmu bersama keluarga besar Pak Mandor Telkom University. Tancap gas menuju petualangan berikutnya di atas aspal.</p>
+                <p>Buka jalanmu bersama keluarga besar Pak Mandor Bandung. Tancap gas menuju petualangan berikutnya di atas aspal.</p>
                 <div style="display: flex; gap: 16px; flex-wrap: wrap;">
                     <a href="#prospect" class="btn-join-pack" style="padding: 12px 30px; font-size: 0.92rem; background: var(--accent-crimson); color: #fff;">
                         JOIN THE PACK (PROSPECT) <i class="bi bi-arrow-right"></i>
@@ -1280,14 +1271,14 @@
             <div class="swiper swiper-3d-container">
                 <div class="swiper-wrapper">
                     <!-- dok1.jpg -->
-                    <div class="swiper-slide" onclick="openLightbox('dok1.jpg', '01 / ART RIDE', 'Eksplorasi di Galeri Seni', 'Weekend ride santai menyusuri jalanan kota Bandung menuju galeri lukisan seni. Mencari inspirasi visual baru di luar rutinitas ruang kuliah.')">
+                    <div class="swiper-slide" onclick="openLightbox('dok1.jpg', '01 / ART RIDE', 'Eksplorasi di Galeri Seni', 'Weekend ride santai menyusuri jalanan kota Bandung menuju galeri lukisan seni. Mencari inspirasi visual baru di luar rutinitas harian.')">
                         <div class="gallery-card-img">
                             <img src="dok1.jpg" alt="Eksplorasi di Galeri Seni" width="960" height="1280" loading="lazy" decoding="async">
                         </div>
                         <div class="gallery-card-content">
                             <span class="gallery-card-badge">01 / ART RIDE</span>
                             <h3 class="gallery-card-title">Eksplorasi di Galeri Seni</h3>
-                            <p class="gallery-card-desc">Weekend ride santai menyusuri galeri lukisan Bandung. Menyegarkan pikiran di sela kesibukan kampus.</p>
+                            <p class="gallery-card-desc">Weekend ride santai menyusuri galeri lukisan Bandung. Menyegarkan pikiran di sela kesibukan harian.</p>
                         </div>
                     </div>
 
@@ -1359,7 +1350,7 @@
                         <div class="gallery-card-content">
                             <span class="gallery-card-badge">07 / BROTHERHOOD</span>
                             <h3 class="gallery-card-title">Fist Bump Solidaritas Crew</h3>
-                            <p class="gallery-card-desc">Tos melingkar gelang neon GIIAS sebagai simbol loyalitas. Selalu saling support di jalan dan kampus.</p>
+                            <p class="gallery-card-desc">Tos melingkar gelang neon GIIAS sebagai simbol loyalitas. Selalu saling support di jalan dan tongkrongan.</p>
                         </div>
                     </div>
 
@@ -1432,7 +1423,7 @@
                 <div class="division-card">
                     <div class="div-icon"><i class="bi bi-globe2"></i></div>
                     <h3>Humas & Silaturahmi</h3>
-                    <p>Menjalin komunikasi dengan komunitas motor kampus lain, koordinasi izin kegiatan eksternal, dan menyambut anggota baru.</p>
+                    <p>Menjalin komunikasi dengan komunitas motor lain, koordinasi izin kegiatan eksternal, dan menyambut anggota baru.</p>
                 </div>
 
                 <div class="division-card">
@@ -1448,15 +1439,15 @@
             <div class="section-heading-block">
                 <span class="section-eyebrow">BECOME A PROSPECT</span>
                 <h2 class="section-main-title">JOIN THE PACK</h2>
-                <p style="color: var(--text-secondary); margin-top: 12px; font-size: 0.98rem;">Terbuka untuk mahasiswa Telkom University pecinta roda dua. Mari jalin persaudaraan di atas aspal.</p>
+                <p style="color: var(--text-secondary); margin-top: 12px; font-size: 0.98rem;">Terbuka untuk pecinta roda dua area Bandung dan sekitarnya. Mari jalin persaudaraan di atas aspal.</p>
             </div>
 
             <div class="prospect-grid">
-                <a href="https://maps.app.goo.gl/yB9Szj77yx2RWXoR6" target="_blank" rel="noopener noreferrer" class="prospect-card">
+                <a href="https://maps.google.com/?q=Bandung,+Jawa+Barat" target="_blank" rel="noopener noreferrer" class="prospect-card">
                     <div>
                         <div class="prospect-icon"><i class="bi bi-geo-alt"></i></div>
                         <h3>BASECAMP RESMI</h3>
-                        <p>Kampus Telkom University, Bandung, Jawa Barat. Titik kumpul utama sebelum memulai setiap perjalanan roda dua.</p>
+                        <p>Bandung, Jawa Barat. Titik kumpul utama sebelum memulai setiap perjalanan roda dua.</p>
                     </div>
                     <span class="prospect-btn-link">
                         Buka Google Maps <i class="bi bi-arrow-up-right"></i>
@@ -1510,8 +1501,8 @@
          ==================================================================== -->
     <footer>
         <div class="footer-logo">PAK MANDOR</div>
-        <p class="footer-desc">Komunitas motor & circle riding mahasiswa Telkom University Bandung. Ruang persaudaraan roda dua, keselamatan berkendara, dan arsip kenangan tak terlupakan.</p>
-        <span class="footer-copy">© 2026 PAK MANDOR • TELKOM UNIVERSITY. ALL RIGHTS RESERVED.</span>
+        <p class="footer-desc">Komunitas motor & circle riding Bandung. Ruang persaudaraan roda dua, keselamatan berkendara, dan arsip kenangan tak terlupakan.</p>
+        <span class="footer-copy">© 2026 PAK MANDOR • BANDUNG. ALL RIGHTS RESERVED.</span>
     </footer>
 
     <!-- ====================================================================
@@ -1551,7 +1542,23 @@ window.addEventListener('DOMContentLoaded', function () {
 
     // 2. Lenis Smooth Scroll (single RAF loop driven by GSAP ticker)
     const hasGSAP = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
-    const hasLenis = typeof Lenis !== 'undefined';
+    let viewportWidth = window.innerWidth;
+    let viewportHeight = window.innerHeight;
+    let isMobile = viewportWidth < 768;
+    let invViewportWidth = 1 / Math.max(1, viewportWidth);
+    let invViewportHeight = 1 / Math.max(1, viewportHeight);
+
+    // Tiered device capability detection so low-end ("HP kentang") phones stay light
+    const netConn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const isSaveData = Boolean(netConn && (netConn.saveData || /2g/i.test(netConn.effectiveType || '')));
+    const isLowHardware =
+        (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4) ||
+        (isMobile && typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4);
+    const isReducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const isLowEnd = isSaveData || isLowHardware || isReducedMotion;
+    const frameStep = isLowEnd ? 4 : (isMobile ? 2 : 1);
+
+    const hasLenis = typeof Lenis !== 'undefined' && !isMobile && !isLowEnd;
     let lenis = null;
 
     if (hasGSAP) {
@@ -1581,23 +1588,25 @@ window.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // 3. Blender Cycles RTX Ray-Traced Frame Sequence Engine (180 WebP Frames @ 144Hz Smooth)
+    // 3. Blender Cycles RTX Ray-Traced Frame Sequence Engine (Adaptive Tiering: 180 / 91 / 46 WebP Frames)
     const TOTAL_FRAMES = 180;
-    let viewportWidth = window.innerWidth;
-    let viewportHeight = window.innerHeight;
-    let isMobile = viewportWidth < 768;
-    let invViewportWidth = 1 / Math.max(1, viewportWidth);
-    let invViewportHeight = 1 / Math.max(1, viewportHeight);
+
+    function getTargetDpr() {
+        const dpr = window.devicePixelRatio || 1;
+        if (isLowEnd) return 1;
+        if (isMobile) return Math.min(dpr, 1.25);
+        return Math.min(dpr, 2);
+    }
 
     const canvas = document.getElementById('webgl-canvas');
     const ctx = canvas ? canvas.getContext('2d', { alpha: false }) : null;
-    let canvasDpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+    let canvasDpr = getTargetDpr();
 
     const frameImages = new Array(TOTAL_FRAMES);
     const frameBitmaps = new Array(TOTAL_FRAMES);
     const frameLoaded = new Array(TOTAL_FRAMES).fill(false);
     const activeBitmapQueue = [];
-    const maxCachedBitmaps = isMobile ? 42 : TOTAL_FRAMES;
+    const maxCachedBitmaps = isLowEnd ? 12 : (isMobile ? 24 : TOTAL_FRAMES);
 
     let lastDrawnFloat = -1;
     let lastDrawnLo = -1;
@@ -1611,7 +1620,7 @@ window.addEventListener('DOMContentLoaded', function () {
 
     function sizeSequenceCanvas() {
         if (!canvas || !ctx) return;
-        canvasDpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+        canvasDpr = getTargetDpr();
         canvas.width = Math.max(1, Math.round(viewportWidth * canvasDpr));
         canvas.height = Math.max(1, Math.round(viewportHeight * canvasDpr));
         lastDrawnFloat = -1;
@@ -1701,9 +1710,10 @@ window.addEventListener('DOMContentLoaded', function () {
     function drawSequenceFrame(forceRedraw) {
         if (!canvas || !ctx) return;
         const clamped = Math.min(TOTAL_FRAMES - 1, Math.max(0, currentFrame));
-        const loIdx = Math.floor(clamped);
-        const hiIdx = Math.min(TOTAL_FRAMES - 1, loIdx + 1);
-        const frac = clamped - loIdx;
+        const loIdx = Math.min(TOTAL_FRAMES - 1, Math.floor(clamped / frameStep) * frameStep);
+        const hiIdx = Math.min(TOTAL_FRAMES - 1, loIdx + frameStep);
+        const span = hiIdx - loIdx;
+        const frac = span > 0 ? (clamped - loIdx) / span : 0;
 
         const readyLo = findNearestLoadedFrame(loIdx);
         if (readyLo < 0) return;
@@ -1756,7 +1766,7 @@ window.addEventListener('DOMContentLoaded', function () {
 
         ctx.drawImage(srcLo, dx, dy, drawW, drawH);
 
-        // Sub-frame temporal blend eliminates stepping at 120Hz/144Hz+ refresh rates
+        // Sub-frame temporal blend eliminates stepping at 120Hz/144Hz+ and fills stepped mobile frames cleanly
         if (readyHi >= 0 && readyHi !== readyLo && frac > 0.01 && frac < 0.99) {
             const srcHi = getDrawSource(readyHi);
             if (srcHi && getSourceDims(srcHi)) {
@@ -1764,22 +1774,6 @@ window.addEventListener('DOMContentLoaded', function () {
                 ctx.drawImage(srcHi, dx, dy, drawW, drawH);
                 ctx.globalAlpha = 1.0;
             }
-        }
-
-        if (canvasAspect < imgAspect) {
-            const fadeH = Math.max(36, drawH * 0.20);
-            const topGrad = ctx.createLinearGradient(0, dy, 0, dy + fadeH);
-            topGrad.addColorStop(0, '#070707');
-            topGrad.addColorStop(1, 'rgba(7,7,7,0)');
-            ctx.fillStyle = topGrad;
-            ctx.fillRect(0, Math.max(0, dy - 2), cw, fadeH + 2);
-
-            const botY = dy + drawH;
-            const botGrad = ctx.createLinearGradient(0, botY - fadeH, 0, botY);
-            botGrad.addColorStop(0, 'rgba(7,7,7,0)');
-            botGrad.addColorStop(1, '#070707');
-            ctx.fillStyle = botGrad;
-            ctx.fillRect(0, botY - fadeH, cw, fadeH + 2);
         }
 
         lastDrawnFloat = clamped;
@@ -1887,7 +1881,11 @@ window.addEventListener('DOMContentLoaded', function () {
     }
 
     function startProgressivePreload() {
-        const anchors = [30, 60, 90, 120, 150, 179, 15, 45, 75, 105, 135, 165];
+        const snapToStep = (idx) => {
+            if (idx >= TOTAL_FRAMES - 1) return TOTAL_FRAMES - 1;
+            return Math.min(TOTAL_FRAMES - 1, Math.round(idx / frameStep) * frameStep);
+        };
+        const anchors = [30, 60, 90, 120, 150, 179, 15, 45, 75, 105, 135, 165].map(snapToStep);
         const seen = new Set([0]);
         const queue = [];
         anchors.forEach(i => {
@@ -1896,15 +1894,19 @@ window.addEventListener('DOMContentLoaded', function () {
                 queue.push(i);
             }
         });
-        for (let i = 1; i < TOTAL_FRAMES; i++) {
+        for (let i = frameStep; i < TOTAL_FRAMES; i += frameStep) {
             if (!seen.has(i)) {
                 seen.add(i);
                 queue.push(i);
             }
         }
+        if (!seen.has(TOTAL_FRAMES - 1)) {
+            seen.add(TOTAL_FRAMES - 1);
+            queue.push(TOTAL_FRAMES - 1);
+        }
 
         let cursor = 0;
-        const MAX_CONCURRENT = 8;
+        const MAX_CONCURRENT = isLowEnd ? 4 : (isMobile ? 6 : 8);
         let activeRequests = 0;
         function pump() {
             while (cursor < queue.length && activeRequests < MAX_CONCURRENT) {
@@ -2039,7 +2041,7 @@ window.addEventListener('DOMContentLoaded', function () {
                 stretch: 0,
                 depth: 150,
                 modifier: 1,
-                slideShadows: true,
+                slideShadows: !isMobile && !isLowEnd,
             },
             pagination: {
                 el: '.swiper-pagination',
@@ -2105,36 +2107,45 @@ window.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // 9. Audio Ambient Toggle (Lazy-loaded on first user click — zero initial bandwidth)
-    let audio = null;
-    let isPlaying = false;
+    // 9. Mandatory Ambient Soundtrack (Autoplay on open + instant capture-phase unlock on first interaction, no pause button)
+    const soundtrack = new Audio('hongkong.mp3');
+    soundtrack.preload = 'auto';
+    soundtrack.loop = true;
+    soundtrack.volume = 0.85;
+    window.mandorMusicPlaying = false;
 
-    const audioToggleBtn = document.getElementById('audioToggleBtn');
-    const audioIcon = document.getElementById('audioIcon');
+    const audioUnlockEvents = ['pointerdown', 'touchstart', 'click', 'keydown'];
+    let audioPlayPending = false;
 
-    if (audioToggleBtn) {
-        audioToggleBtn.addEventListener('click', () => {
-            if (!audio) {
-                audio = new Audio('BRODYAGA.mp3');
-                audio.preload = 'auto';
-                audio.loop = true;
-            }
-            if (!isPlaying) {
-                audio.play().then(() => {
-                    isPlaying = true;
-                    window.mandorMusicPlaying = true;
-                    audioToggleBtn.classList.add('playing');
-                    if (audioIcon) audioIcon.className = 'bi bi-volume-up-fill';
-                }).catch(err => console.log('Autoplay restriction:', err));
-            } else {
-                audio.pause();
-                isPlaying = false;
-                window.mandorMusicPlaying = false;
-                audioToggleBtn.classList.remove('playing');
-                if (audioIcon) audioIcon.className = 'bi bi-volume-mute';
-            }
+    function removeAudioUnlockListeners() {
+        audioUnlockEvents.forEach(evt => {
+            window.removeEventListener(evt, tryPlaySoundtrack, true);
         });
     }
+
+    function tryPlaySoundtrack() {
+        if (!soundtrack.paused || audioPlayPending) return;
+        audioPlayPending = true;
+        const playPromise = soundtrack.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(() => {
+                audioPlayPending = false;
+                window.mandorMusicPlaying = true;
+                removeAudioUnlockListeners();
+            }).catch(() => {
+                audioPlayPending = false;
+            });
+        } else {
+            audioPlayPending = false;
+            window.mandorMusicPlaying = true;
+            removeAudioUnlockListeners();
+        }
+    }
+
+    audioUnlockEvents.forEach(evt => {
+        window.addEventListener(evt, tryPlaySoundtrack, { capture: true, passive: true });
+    });
+    tryPlaySoundtrack();
 
     // ====================================================================
     // 10. BULLETPROOF NAVIGATION & CRISP RED LAMP FONT ENGINE
