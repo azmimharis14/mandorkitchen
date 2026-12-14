@@ -2,17 +2,28 @@
 <html lang="id" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PAK MANDOR — Komunitas motor & circle riding mahasiswa Telkom University Bandung. Ruang persaudaraan roda dua, custom build, keselamatan berkendara, dan arsip perjalanan Bandung.">
+    <meta name="theme-color" content="#070707">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="PAK MANDOR — Official Scrollytelling Experience">
+    <meta property="og:description" content="Komunitas motor & circle riding mahasiswa Telkom University Bandung. Ride As One. Stand Forever.">
+    <meta property="og:image" content="dok10.jpg">
+    <meta name="twitter:card" content="summary_large_image">
     <title>PAK MANDOR — Official Scrollytelling Experience</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070707'/%3E%3Cpath d='M16 46V18h10l6 13 6-13h10v28h-8V30l-5.5 11.5h-5L24 30v16h-8z' fill='%23e11d48'/%3E%3C/svg%3E">
 
-    <!-- Google Fonts: Oswald (Headings/Impact) & Inter (Clean UI/Body) as specified -->
+    <!-- Resource Hints & Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap Icons & Swiper CSS -->
+    <!-- Bootstrap Icons & Deferred Swiper CSS (below-the-fold carousel) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"></noscript>
 
     <style>
         /* ====================================================================
@@ -181,7 +192,7 @@
             align-items: center;
             gap: 8px;
             cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             user-select: none;
         }
 
@@ -268,7 +279,7 @@
             border-radius: 980px;
             border: 1px solid rgba(225, 29, 72, 0.4);
             background: rgba(225, 29, 72, 0.06);
-            transition: all 0.25s var(--ease-cinematic);
+            transition: background-color 0.25s var(--ease-cinematic), border-color 0.25s var(--ease-cinematic), color 0.25s var(--ease-cinematic), box-shadow 0.25s var(--ease-cinematic), transform 0.25s var(--ease-cinematic);
             cursor: pointer;
             user-select: none;
         }
@@ -329,7 +340,7 @@
             align-items: center;
             justify-content: center;
             font-size: 1.15rem;
-            transition: all 0.25s;
+            transition: border-color 0.25s, color 0.25s, box-shadow 0.25s, transform 0.25s;
         }
 
         .hud-audio-btn.playing {
@@ -379,17 +390,19 @@
             100% { transform: translateY(11px); opacity: 0; }
         }
 
-        /* 3. Bottom Progress Bar */
+        /* 3. Bottom Progress Bar (GPU-composited scaleX) */
         #hud-bottom-progress {
             position: fixed;
             bottom: 0;
             left: 0;
             height: 2px;
-            width: 0%;
+            width: 100%;
+            transform: scaleX(0);
+            transform-origin: left center;
+            will-change: transform;
             background: var(--accent-crimson);
             box-shadow: var(--accent-glow);
             z-index: 9999;
-            transition: width 0.08s linear;
         }
 
         /* ====================================================================
@@ -446,6 +459,7 @@
             opacity: 0;
             visibility: hidden;
             transition: opacity 0.45s var(--ease-cinematic), transform 0.45s var(--ease-cinematic);
+            will-change: opacity, transform;
             pointer-events: none;
         }
 
@@ -754,7 +768,7 @@
             background: #111116;
             border: 1px solid var(--border-card);
             box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
-            transition: all 0.4s var(--ease-cinematic);
+            transition: border-color 0.4s var(--ease-cinematic), box-shadow 0.4s var(--ease-cinematic), transform 0.4s var(--ease-cinematic);
             cursor: pointer;
         }
 
@@ -835,7 +849,7 @@
             justify-content: center;
             font-size: 1.1rem;
             cursor: pointer;
-            transition: all 0.25s var(--ease-cinematic);
+            transition: background-color 0.25s var(--ease-cinematic), border-color 0.25s var(--ease-cinematic), color 0.25s var(--ease-cinematic), box-shadow 0.25s var(--ease-cinematic), transform 0.25s var(--ease-cinematic);
         }
 
         .swiper-nav-btn:hover {
@@ -877,7 +891,7 @@
             border: 1px solid var(--border-card);
             border-radius: 20px;
             padding: 34px 28px;
-            transition: all 0.3s var(--ease-cinematic);
+            transition: background-color 0.3s var(--ease-cinematic), border-color 0.3s var(--ease-cinematic), transform 0.3s var(--ease-cinematic);
         }
 
         .division-card:hover {
@@ -926,7 +940,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: all 0.3s var(--ease-cinematic);
+            transition: background-color 0.3s var(--ease-cinematic), border-color 0.3s var(--ease-cinematic), transform 0.3s var(--ease-cinematic);
             text-decoration: none;
             color: inherit;
         }
@@ -1096,7 +1110,6 @@
             .overlay-layer, .story-pane { padding: 0 24px; }
             .section-container { padding: 70px 20px; }
             .massive-stat-title { font-size: 2.3rem; }
-            .giant-watermark-text { font-size: 5rem; }
             .spec-hud-row { flex-direction: column; }
         }
     </style>
@@ -1138,12 +1151,12 @@
 
     <!-- Right Floating Bar -->
     <aside class="hud-right-bar">
-        <a href="https://maps.app.goo.gl/yB9Szj77yx2RWXoR6" target="_blank" class="hud-social-btn" title="Lokasi Telkom University"><i class="bi bi-geo-alt"></i></a>
-        <a href="https://www.instagram.com/_pakmandor/" target="_blank" class="hud-social-btn" title="Instagram @_pakmandor"><i class="bi bi-instagram"></i></a>
-        <a href="https://api.whatsapp.com/send/?phone=6281343139894" target="_blank" class="hud-social-btn" title="WhatsApp Admin"><i class="bi bi-whatsapp"></i></a>
+        <a href="https://maps.app.goo.gl/yB9Szj77yx2RWXoR6" target="_blank" rel="noopener noreferrer" class="hud-social-btn" title="Lokasi Telkom University" aria-label="Lokasi Telkom University"><i class="bi bi-geo-alt"></i></a>
+        <a href="https://www.instagram.com/_pakmandor/" target="_blank" rel="noopener noreferrer" class="hud-social-btn" title="Instagram @_pakmandor" aria-label="Instagram @_pakmandor"><i class="bi bi-instagram"></i></a>
+        <a href="https://api.whatsapp.com/send/?phone=6281343139894" target="_blank" rel="noopener noreferrer" class="hud-social-btn" title="WhatsApp Admin" aria-label="WhatsApp Admin"><i class="bi bi-whatsapp"></i></a>
         
         <!-- Audio Ambient Toggle -->
-        <button class="hud-audio-btn" id="audioToggleBtn" title="Soundtrack Toggle (Brodyaga.mp3)">
+        <button class="hud-audio-btn" id="audioToggleBtn" title="Soundtrack Toggle (Brodyaga.mp3)" aria-label="Putar atau matikan musik latar">
             <i class="bi bi-volume-mute" id="audioIcon"></i>
         </button>
     </aside>
@@ -1255,7 +1268,7 @@
                     <!-- dok1.jpg -->
                     <div class="swiper-slide" onclick="openLightbox('dok1.jpg', '01 / ART RIDE', 'Eksplorasi di Galeri Seni', 'Weekend ride santai menyusuri jalanan kota Bandung menuju galeri lukisan seni. Mencari inspirasi visual baru di luar rutinitas ruang kuliah.')">
                         <div class="gallery-card-img">
-                            <img src="dok1.jpg" alt="Eksplorasi di Galeri Seni" loading="lazy">
+                            <img src="dok1.jpg" alt="Eksplorasi di Galeri Seni" width="960" height="1280" loading="lazy" decoding="async">
                         </div>
                         <div class="gallery-card-content">
                             <span class="gallery-card-badge">01 / ART RIDE</span>
@@ -1267,7 +1280,7 @@
                     <!-- dok2.jpg -->
                     <div class="swiper-slide" onclick="openLightbox('dok2.jpg', '02 / NATURE ESCAPE', 'Satu Tekad Menembus Tahura', 'Konvoi riding sejuk melintasi rimbunnya hutan pinus Dago Pakar hingga Tahura Ir. H. Djuanda. Gelang masuk sebagai simbol kebersamaan squad.')">
                         <div class="gallery-card-img">
-                            <img src="dok2.jpg" alt="Satu Tekad Menembus Tahura" loading="lazy">
+                            <img src="dok2.jpg" alt="Satu Tekad Menembus Tahura" width="960" height="1280" loading="lazy" decoding="async">
                         </div>
                         <div class="gallery-card-content">
                             <span class="gallery-card-badge">02 / NATURE ESCAPE</span>
@@ -1279,7 +1292,7 @@
                     <!-- dok3.jpg -->
                     <div class="swiper-slide" onclick="openLightbox('dok3.jpg', '03 / AUTO SHOW', 'Serbu GIIAS Bandung 2025', 'Touring komunitas mengunjungi pameran otomotif GIIAS Bandung di Sudirman Grand Ballroom. Melihat langsung tren mobil masa depan dan inovasi roda dua.')">
                         <div class="gallery-card-img">
-                            <img src="dok3.jpg" alt="Serbu GIIAS Bandung 2025" loading="lazy">
+                            <img src="dok3.jpg" alt="Serbu GIIAS Bandung 2025" width="960" height="1280" loading="lazy" decoding="async">
                         </div>
                         <div class="gallery-card-content">
                             <span class="gallery-card-badge">03 / AUTO SHOW</span>
@@ -1291,7 +1304,7 @@
                     <!-- dok4.jpg -->
                     <div class="swiper-slide" onclick="openLightbox('dok4.jpg', '04 / CITY CRUISE', 'Hangout di Lorong IKEA', 'Rolling ride santai ke kawasan Kota Baru Parahyangan. Mirror selfie di antara rak warehouse raksasa sambil melepas lelah setelah riding.')">
                         <div class="gallery-card-img">
-                            <img src="dok4.jpg" alt="Hangout di Lorong IKEA" loading="lazy">
+                            <img src="dok4.jpg" alt="Hangout di Lorong IKEA" width="960" height="1280" loading="lazy" decoding="async">
                         </div>
                         <div class="gallery-card-content">
                             <span class="gallery-card-badge">04 / CITY CRUISE</span>
@@ -1303,7 +1316,7 @@
                     <!-- dok5.jpg -->
                     <div class="swiper-slide" onclick="openLightbox('dok5.jpg', '05 / CHILL SPOT', 'Kumpul Senja di Tribun Terbuka', 'Melepas helm dan jaket riding di amphitheater terbuka beratapkan langit senja Bandung. Sesi bertukar cerita dan obrolan hangat seputar mesin dan rute.')">
                         <div class="gallery-card-img">
-                            <img src="dok5.jpg" alt="Kumpul Senja di Tribun Terbuka" loading="lazy">
+                            <img src="dok5.jpg" alt="Kumpul Senja di Tribun Terbuka" width="720" height="1280" loading="lazy" decoding="async">
                         </div>
                         <div class="gallery-card-content">
                             <span class="gallery-card-badge">05 / CHILL SPOT</span>
@@ -1315,7 +1328,7 @@
                     <!-- dok6.jpg -->
                     <div class="swiper-slide" onclick="openLightbox('dok6.jpg', '06 / NIGHT RIDE', 'Menyapa Sudut Klasik Bandung', 'City rolling malam membelah udara sejuk Bandung di depan bangunan megah bergaya vintage Eropa. Kenangan malam yang selalu berkesan membekas.')">
                         <div class="gallery-card-img">
-                            <img src="dok6.jpg" alt="Menyapa Sudut Klasik Bandung" loading="lazy">
+                            <img src="dok6.jpg" alt="Menyapa Sudut Klasik Bandung" width="960" height="1280" loading="lazy" decoding="async">
                         </div>
                         <div class="gallery-card-content">
                             <span class="gallery-card-badge">06 / NIGHT RIDE</span>
@@ -1327,7 +1340,7 @@
                     <!-- dok7.jpg -->
                     <div class="swiper-slide" onclick="openLightbox('dok7.jpg', '07 / BROTHERHOOD', 'Fist Bump Solidaritas Crew', 'Tos melingkar gelang GIIAS sebagai lambang loyalitas sesama anggota komunitas. Komitmen untuk selalu saling bantu di mana pun roda berputar.')">
                         <div class="gallery-card-img">
-                            <img src="dok7.jpg" alt="Fist Bump Solidaritas Crew" loading="lazy">
+                            <img src="dok7.jpg" alt="Fist Bump Solidaritas Crew" width="960" height="1280" loading="lazy" decoding="async">
                         </div>
                         <div class="gallery-card-content">
                             <span class="gallery-card-badge">07 / BROTHERHOOD</span>
@@ -1339,7 +1352,7 @@
                     <!-- dok8.jpg -->
                     <div class="swiper-slide" onclick="openLightbox('dok8.jpg', '08 / SUNMORI RIDE', 'Riding ke Puncak Bukit Bandung', 'Sunmori pagi menembus dinginnya kabut menuju bukit Bandung. Dilengkapi helm KYT dan safety gear, menikmati panorama kota dari ketinggian.')">
                         <div class="gallery-card-img">
-                            <img src="dok8.jpg" alt="Riding ke Puncak Bukit Bandung" loading="lazy">
+                            <img src="dok8.jpg" alt="Riding ke Puncak Bukit Bandung" width="960" height="1280" loading="lazy" decoding="async">
                         </div>
                         <div class="gallery-card-content">
                             <span class="gallery-card-badge">08 / SUNMORI RIDE</span>
@@ -1351,7 +1364,7 @@
                     <!-- dok9.jpg -->
                     <div class="swiper-slide" onclick="openLightbox('dok9.jpg', '09 / RANDOM DISCOVERY', 'Menjumpai Sang Optimus Prime', 'Spot foto ikonik bersama instalasi patung robot raksasa dari onderdil otomotif daur ulang. Keseruan spontan yang selalu hadir di setiap rute.')">
                         <div class="gallery-card-img">
-                            <img src="dok9.jpg" alt="Menjumpai Sang Optimus Prime" loading="lazy">
+                            <img src="dok9.jpg" alt="Menjumpai Sang Optimus Prime" width="960" height="1280" loading="lazy" decoding="async">
                         </div>
                         <div class="gallery-card-content">
                             <span class="gallery-card-badge">09 / RANDOM DISCOVERY</span>
@@ -1363,7 +1376,7 @@
                     <!-- dok10.jpg -->
                     <div class="swiper-slide" onclick="openLightbox('dok10.jpg', '10 / GOLDEN HOUR', 'Riding Senja Melintasi Pasupati', 'Momen paling sinematik saat melintasi jalan layang ikonik Pasupati di bawah siraman cahaya sunset keemasan kota Bandung.')">
                         <div class="gallery-card-img">
-                            <img src="dok10.jpg" alt="Riding Senja Melintasi Pasupati" loading="lazy">
+                            <img src="dok10.jpg" alt="Riding Senja Melintasi Pasupati" width="960" height="1280" loading="lazy" decoding="async">
                         </div>
                         <div class="gallery-card-content">
                             <span class="gallery-card-badge">10 / GOLDEN HOUR</span>
@@ -1425,7 +1438,7 @@
             </div>
 
             <div class="prospect-grid">
-                <a href="https://maps.app.goo.gl/yB9Szj77yx2RWXoR6" target="_blank" class="prospect-card">
+                <a href="https://maps.app.goo.gl/yB9Szj77yx2RWXoR6" target="_blank" rel="noopener noreferrer" class="prospect-card">
                     <div>
                         <div class="prospect-icon"><i class="bi bi-geo-alt"></i></div>
                         <h3>BASECAMP RESMI</h3>
@@ -1436,7 +1449,7 @@
                     </span>
                 </a>
 
-                <a href="https://www.instagram.com/_pakmandor/" target="_blank" class="prospect-card">
+                <a href="https://www.instagram.com/_pakmandor/" target="_blank" rel="noopener noreferrer" class="prospect-card">
                     <div>
                         <div class="prospect-icon"><i class="bi bi-instagram"></i></div>
                         <h3>INSTAGRAM OFFICIAL</h3>
@@ -1447,7 +1460,7 @@
                     </span>
                 </a>
 
-                <a href="https://api.whatsapp.com/send/?phone=6281343139894" target="_blank" class="prospect-card">
+                <a href="https://api.whatsapp.com/send/?phone=6281343139894" target="_blank" rel="noopener noreferrer" class="prospect-card">
                     <div>
                         <div class="prospect-icon"><i class="bi bi-whatsapp"></i></div>
                         <h3>WHATSAPP ADMIN</h3>
@@ -1466,9 +1479,9 @@
          ==================================================================== -->
     <div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox(event)">
         <div class="lightbox-box" onclick="event.stopPropagation()">
-            <button class="lightbox-close" onclick="closeLightbox()"><i class="bi bi-x-lg"></i></button>
+            <button class="lightbox-close" onclick="closeLightbox()" aria-label="Tutup preview foto"><i class="bi bi-x-lg"></i></button>
             <div class="lightbox-img-wrap">
-                <img id="lightboxImg" src="" alt="Preview">
+                <img id="lightboxImg" src="" alt="Preview" decoding="async">
             </div>
             <div class="lightbox-info">
                 <span class="gallery-card-badge" id="lightboxBadge"></span>
@@ -1488,79 +1501,109 @@
     </footer>
 
     <!-- ====================================================================
-         7. SCRIPTS: THREE.JS, LENIS, GSAP, SCROLLTRIGGER & SWIPER
+         7. SCRIPTS: THREE.JS, LENIS, GSAP, SCROLLTRIGGER & SWIPER (DEFERRED)
          ==================================================================== -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
     <script>
 
-(function () {
+window.addEventListener('DOMContentLoaded', function () {
     'use strict';
 
-    // 1. Lenis Smooth Scroll
-    const lenis = new Lenis({
-        duration: 1.2,
-        smoothWheel: true,
-        wheelMultiplier: 1.0,
-        touchMultiplier: 1.5
-    });
-
-    function raf(time) {
-        lenis.raf(time);
-        requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => {
-        lenis.raf(time * 1000);
-    });
-    gsap.ticker.lagSmoothing(0);
-
-    // 2. Preloader Dismissal
+    // 1. Preloader Dismissal (non-blocking, fast & resilient)
     const preloader = document.getElementById('preloader');
     const loaderFill = document.getElementById('loaderFill');
     const loaderCount = document.getElementById('loaderCount');
+    let preloaderDone = false;
 
-    let loadProgress = 0;
-    const loadInterval = setInterval(() => {
-        loadProgress += 25;
-        if (loadProgress > 100) loadProgress = 100;
-        if (loaderFill) loaderFill.style.width = loadProgress + '%';
-        if (loaderCount) loaderCount.textContent = loadProgress + '%';
-        if (loadProgress >= 100) {
-            clearInterval(loadInterval);
-            setTimeout(() => {
-                if (preloader) preloader.classList.add('loaded');
-            }, 250);
+    function dismissPreloader() {
+        if (preloaderDone) return;
+        preloaderDone = true;
+        if (loaderFill) loaderFill.style.width = '100%';
+        if (loaderCount) loaderCount.textContent = '100%';
+        setTimeout(() => {
+            if (preloader) preloader.classList.add('loaded');
+        }, 120);
+    }
+
+    if (loaderFill) loaderFill.style.width = '45%';
+    if (loaderCount) loaderCount.textContent = '45%';
+
+    // Safety fallback so preloader never blocks content if a CDN script fails
+    const preloaderFallback = setTimeout(dismissPreloader, 1500);
+
+    // 2. Lenis Smooth Scroll (single RAF loop driven by GSAP ticker)
+    const hasGSAP = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
+    const hasLenis = typeof Lenis !== 'undefined';
+    let lenis = null;
+
+    if (hasGSAP) {
+        gsap.registerPlugin(ScrollTrigger);
+    }
+
+    if (hasLenis) {
+        lenis = new Lenis({
+            duration: 1.15,
+            smoothWheel: true,
+            wheelMultiplier: 1.0,
+            touchMultiplier: 1.5
+        });
+
+        if (hasGSAP) {
+            lenis.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add((time) => {
+                lenis.raf(time * 1000);
+            });
+            gsap.ticker.lagSmoothing(0);
+        } else {
+            function fallbackRaf(time) {
+                lenis.raf(time);
+                requestAnimationFrame(fallbackRaf);
+            }
+            requestAnimationFrame(fallbackRaf);
         }
-    }, 40);
+    }
 
     // 3. Three.js 3D WebGL Canvas Engine
-    const canvas = document.getElementById('webgl-canvas');
-    if (!canvas) return;
+    let viewportWidth = window.innerWidth;
+    let viewportHeight = window.innerHeight;
+    let isMobile = viewportWidth < 768;
+    let invViewportWidth = 1 / Math.max(1, viewportWidth);
+    let invViewportHeight = 1 / Math.max(1, viewportHeight);
 
-    const scene = new THREE.Scene();
+    const canvas = document.getElementById('webgl-canvas');
+    let renderer = null;
+    let scene = null;
+    let camera = null;
+    let frontFill = null;
+    let bikeGroup = null;
+    let frontWheelRotator = null;
+    let rearWheelRotator = null;
+    let shadowDrop = null;
+
+    if (canvas && typeof THREE !== 'undefined') {
+        try {
+    scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x08080a, 0.045);
 
-    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera = new THREE.PerspectiveCamera(40, viewportWidth / viewportHeight, 0.1, 100);
     camera.position.set(0, 0.55, 5.4);
 
-    const renderer = new THREE.WebGLRenderer({
+    renderer = new THREE.WebGLRenderer({
         canvas: canvas,
         antialias: true,
         alpha: true,
         powerPreference: 'high-performance'
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+    renderer.setSize(viewportWidth, viewportHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !isMobile;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     // Studio Lighting
@@ -1569,10 +1612,19 @@
 
     const topSoftbox = new THREE.DirectionalLight(0xffffff, 2.2);
     topSoftbox.position.set(0, 8, 2);
-    topSoftbox.castShadow = true;
+    if (!isMobile) {
+        topSoftbox.castShadow = true;
+        topSoftbox.shadow.mapSize.set(512, 512);
+        topSoftbox.shadow.camera.left = -2.5;
+        topSoftbox.shadow.camera.right = 2.5;
+        topSoftbox.shadow.camera.top = 2.5;
+        topSoftbox.shadow.camera.bottom = -2.5;
+        topSoftbox.shadow.camera.near = 1;
+        topSoftbox.shadow.camera.far = 14;
+    }
     scene.add(topSoftbox);
 
-    const frontFill = new THREE.PointLight(0xddeeff, 1.8, 18);
+    frontFill = new THREE.PointLight(0xddeeff, 1.8, 18);
     frontFill.position.set(0, 2.2, 5);
     scene.add(frontFill);
 
@@ -1686,7 +1738,7 @@
     // ====================================================================
     // CRAFT KAWASAKI NINJA H2 VEHICLE (PRECISION MOTORCYCLE HIERARCHY)
     // ====================================================================
-    const bikeGroup = new THREE.Group();
+    bikeGroup = new THREE.Group();
     scene.add(bikeGroup);
 
     // --------------------------------------------------------------------
@@ -1696,7 +1748,7 @@
     frontWheelGroup.position.set(0, -0.25, 1.32);
 
     // Rotating sub-group for wheel rolling animation along horizontal X axle
-    const frontWheelRotator = new THREE.Group();
+    frontWheelRotator = new THREE.Group();
     frontWheelGroup.add(frontWheelRotator);
 
     // 1. Realistic Curved Sport Tire Profile (Lathe geometry in YZ plane)
@@ -1723,16 +1775,17 @@
     const frontRimBarrel = new THREE.Mesh(frontRimBarrelGeo, rimMat);
     frontWheelRotator.add(frontRimBarrel);
 
+    const frontLipGeo = new THREE.TorusGeometry(0.444, 0.012, 12, 36);
+    frontLipGeo.rotateY(Math.PI / 2);
+    const frontStripeGeo = new THREE.TorusGeometry(0.446, 0.005, 8, 36);
+    frontStripeGeo.rotateY(Math.PI / 2);
+
     [-0.063, 0.063].forEach(xPos => {
-        const lipGeo = new THREE.TorusGeometry(0.444, 0.012, 12, 36);
-        lipGeo.rotateY(Math.PI / 2);
-        const lip = new THREE.Mesh(lipGeo, rimMat);
+        const lip = new THREE.Mesh(frontLipGeo, rimMat);
         lip.position.x = xPos;
         frontWheelRotator.add(lip);
 
-        const stripeGeo = new THREE.TorusGeometry(0.446, 0.005, 8, 36);
-        stripeGeo.rotateY(Math.PI / 2);
-        const stripe = new THREE.Mesh(stripeGeo, greenAccentMat);
+        const stripe = new THREE.Mesh(frontStripeGeo, greenAccentMat);
         stripe.position.x = xPos > 0 ? xPos + 0.002 : xPos - 0.002;
         frontWheelRotator.add(stripe);
     });
@@ -1743,7 +1796,9 @@
     const frontHub = new THREE.Mesh(frontHubGeo, carbonMat);
     frontWheelRotator.add(frontHub);
 
-    // 4. Ninja H2 Iconic 5-Star Turbine Alloy Spokes
+    // 4. Ninja H2 Iconic 5-Star Turbine Alloy Spokes (shared geometry)
+    const frontMainSpokeGeo = new THREE.BoxGeometry(0.022, 0.35, 0.038);
+    const frontEdgeSpokeGeo = new THREE.BoxGeometry(0.024, 0.35, 0.008);
     for (let i = 0; i < 5; i++) {
         const ang = (i / 5) * Math.PI * 2;
         const spokeGroup = new THREE.Group();
@@ -1751,10 +1806,10 @@
         spokeGroup.rotation.x = Math.PI / 2 - ang;
         spokeGroup.rotation.y = 0.18; // Turbine blade slant
 
-        const mainSpoke = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.35, 0.038), rimMat);
+        const mainSpoke = new THREE.Mesh(frontMainSpokeGeo, rimMat);
         spokeGroup.add(mainSpoke);
 
-        const edgeSpoke = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.35, 0.008), chromeMat);
+        const edgeSpoke = new THREE.Mesh(frontEdgeSpokeGeo, chromeMat);
         edgeSpoke.position.z = 0.018;
         spokeGroup.add(edgeSpoke);
 
@@ -1764,16 +1819,16 @@
     // 5. Dual 330mm Floating Brembo Brake Rotors
     const bobbinGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.01, 10);
     bobbinGeo.rotateZ(Math.PI / 2);
+    const rotorBladeGeo = new THREE.RingGeometry(0.23, 0.42, 36);
+    rotorBladeGeo.rotateY(Math.PI / 2);
+    const carrierGeo = new THREE.RingGeometry(0.09, 0.22, 24);
+    carrierGeo.rotateY(Math.PI / 2);
 
     [-0.076, 0.076].forEach(xOffset => {
-        const rotorBladeGeo = new THREE.RingGeometry(0.23, 0.42, 36);
-        rotorBladeGeo.rotateY(Math.PI / 2);
         const rotorBlade = new THREE.Mesh(rotorBladeGeo, chromeMat);
         rotorBlade.position.x = xOffset;
         frontWheelRotator.add(rotorBlade);
 
-        const carrierGeo = new THREE.RingGeometry(0.09, 0.22, 24);
-        carrierGeo.rotateY(Math.PI / 2);
         const carrier = new THREE.Mesh(carrierGeo, carbonMat);
         carrier.position.x = xOffset;
         frontWheelRotator.add(carrier);
@@ -1787,14 +1842,16 @@
     });
 
     // 6. Stationary Front Components: Dual Brembo Stylema Radial Calipers
+    const caliperBodyGeo = new THREE.BoxGeometry(0.065, 0.17, 0.095);
+    const bremboBadgeGeo = new THREE.BoxGeometry(0.067, 0.05, 0.04);
     [-0.082, 0.082].forEach(xOff => {
         const caliperGroup = new THREE.Group();
         caliperGroup.position.set(xOff, 0.08, -0.26);
 
-        const caliperBody = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.17, 0.095), carbonMat);
+        const caliperBody = new THREE.Mesh(caliperBodyGeo, carbonMat);
         caliperGroup.add(caliperBody);
 
-        const bremboBadge = new THREE.Mesh(new THREE.BoxGeometry(0.067, 0.05, 0.04), redAccentMat);
+        const bremboBadge = new THREE.Mesh(bremboBadgeGeo, redAccentMat);
         bremboBadge.position.set(xOff > 0 ? 0.002 : -0.002, 0, 0);
         caliperGroup.add(bremboBadge);
 
@@ -1814,7 +1871,7 @@
     const rearWheelGroup = new THREE.Group();
     rearWheelGroup.position.set(0, -0.25, -1.30);
 
-    const rearWheelRotator = new THREE.Group();
+    rearWheelRotator = new THREE.Group();
     rearWheelGroup.add(rearWheelRotator);
 
     // 1. Massive 200/55 ZR17 Fat Superbike Rear Tire
@@ -1841,21 +1898,24 @@
     const rearRimBarrel = new THREE.Mesh(rearRimBarrelGeo, rimMat);
     rearWheelRotator.add(rearRimBarrel);
 
+    const rearLipGeo = new THREE.TorusGeometry(0.424, 0.014, 12, 36);
+    rearLipGeo.rotateY(Math.PI / 2);
+    const rearStripeGeo = new THREE.TorusGeometry(0.426, 0.005, 8, 36);
+    rearStripeGeo.rotateY(Math.PI / 2);
+
     [-0.12, 0.12].forEach(xPos => {
-        const lipGeo = new THREE.TorusGeometry(0.424, 0.014, 12, 36);
-        lipGeo.rotateY(Math.PI / 2);
-        const lip = new THREE.Mesh(lipGeo, rimMat);
+        const lip = new THREE.Mesh(rearLipGeo, rimMat);
         lip.position.x = xPos;
         rearWheelRotator.add(lip);
 
-        const stripeGeo = new THREE.TorusGeometry(0.426, 0.005, 8, 36);
-        stripeGeo.rotateY(Math.PI / 2);
-        const stripe = new THREE.Mesh(stripeGeo, greenAccentMat);
+        const stripe = new THREE.Mesh(rearStripeGeo, greenAccentMat);
         stripe.position.x = xPos > 0 ? xPos + 0.002 : xPos - 0.002;
         rearWheelRotator.add(stripe);
     });
 
     // 3. 5-Star Turbine Spokes (Offset to display open rim on right side)
+    const rearMainSpokeGeo = new THREE.BoxGeometry(0.026, 0.34, 0.045);
+    const rearEdgeSpokeGeo = new THREE.BoxGeometry(0.028, 0.34, 0.01);
     for (let i = 0; i < 5; i++) {
         const ang = (i / 5) * Math.PI * 2;
         const spokeGroup = new THREE.Group();
@@ -1863,10 +1923,10 @@
         spokeGroup.rotation.x = Math.PI / 2 - ang;
         spokeGroup.rotation.y = 0.22;
 
-        const mainSpoke = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.34, 0.045), rimMat);
+        const mainSpoke = new THREE.Mesh(rearMainSpokeGeo, rimMat);
         spokeGroup.add(mainSpoke);
 
-        const edgeSpoke = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.34, 0.01), chromeMat);
+        const edgeSpoke = new THREE.Mesh(rearEdgeSpokeGeo, chromeMat);
         edgeSpoke.position.z = 0.022;
         spokeGroup.add(edgeSpoke);
 
@@ -1925,19 +1985,22 @@
     forkGroup.position.set(0, 0.22, 1.12);
     forkGroup.rotation.x = -0.28;
 
+    const forkUpperGeo = new THREE.CylinderGeometry(0.048, 0.048, 0.85, 18);
+    const forkLowerGeo = new THREE.CylinderGeometry(0.040, 0.040, 0.75, 18);
+    const forkLugGeo = new THREE.BoxGeometry(0.06, 0.10, 0.08);
     [-0.165, 0.165].forEach(xOff => {
         // Ohlins Gold Upper Tubes
-        const forkUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.85, 18), goldMat);
+        const forkUpper = new THREE.Mesh(forkUpperGeo, goldMat);
         forkUpper.position.set(xOff, 0.35, 0);
         forkGroup.add(forkUpper);
 
         // Polished Mirror Chrome Lower Sliders
-        const forkLower = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.040, 0.75, 18), chromeMat);
+        const forkLower = new THREE.Mesh(forkLowerGeo, chromeMat);
         forkLower.position.set(xOff, -0.25, 0);
         forkGroup.add(forkLower);
 
         // Axle mount lugs
-        const forkLug = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.10, 0.08), carbonMat);
+        const forkLug = new THREE.Mesh(forkLugGeo, carbonMat);
         forkLug.position.set(xOff, -0.60, 0.04);
         forkGroup.add(forkLug);
     });
@@ -1959,19 +2022,22 @@
     forkGroup.add(fender);
 
     // Clip-on Racing Handlebars
+    const barGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.35, 12);
+    const leverGeo = new THREE.BoxGeometry(0.008, 0.02, 0.16);
+    const resGeo = new THREE.CylinderGeometry(0.025, 0.022, 0.04, 12);
     [-0.26, 0.26].forEach((xOff, idx) => {
-        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.35, 12), carbonMat);
+        const bar = new THREE.Mesh(barGeo, carbonMat);
         bar.position.set(xOff, 0.72, 0.08);
         bar.rotation.z = idx === 0 ? 1.35 : -1.35;
         bar.rotation.y = idx === 0 ? -0.25 : 0.25;
         forkGroup.add(bar);
 
-        const lever = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.02, 0.16), chromeMat);
+        const lever = new THREE.Mesh(leverGeo, chromeMat);
         lever.position.set(idx === 0 ? xOff - 0.12 : xOff + 0.12, 0.71, 0.18);
         lever.rotation.y = idx === 0 ? 0.35 : -0.35;
         forkGroup.add(lever);
 
-        const res = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.022, 0.04, 12), redAccentMat);
+        const res = new THREE.Mesh(resGeo, redAccentMat);
         res.position.set(idx === 0 ? xOff - 0.08 : xOff + 0.08, 0.78, 0.12);
         forkGroup.add(res);
     });
@@ -1988,17 +2054,20 @@
     forkGroup.add(tftScreen);
 
     // Aerodynamic Wing Mirrors with Red Accents
+    const mirrorStemGeo = new THREE.BoxGeometry(0.02, 0.18, 0.04);
+    const mirrorWingGeo = new THREE.BoxGeometry(0.16, 0.05, 0.08);
+    const mirrorTurnLedGeo = new THREE.BoxGeometry(0.12, 0.012, 0.01);
     [-0.36, 0.36].forEach((xOff, idx) => {
-        const mirrorStem = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.18, 0.04), carbonMat);
+        const mirrorStem = new THREE.Mesh(mirrorStemGeo, carbonMat);
         mirrorStem.position.set(xOff, 0.88, -0.06);
         mirrorStem.rotation.z = idx === 0 ? 0.8 : -0.8;
         forkGroup.add(mirrorStem);
 
-        const mirrorWing = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.08), carbonMat);
+        const mirrorWing = new THREE.Mesh(mirrorWingGeo, carbonMat);
         mirrorWing.position.set(idx === 0 ? xOff - 0.09 : xOff + 0.09, 0.95, -0.06);
         forkGroup.add(mirrorWing);
 
-        const mirrorTurnLED = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.012, 0.01), redAccentMat);
+        const mirrorTurnLED = new THREE.Mesh(mirrorTurnLedGeo, redAccentMat);
         mirrorTurnLED.position.set(idx === 0 ? xOff - 0.09 : xOff + 0.09, 0.95, -0.02);
         forkGroup.add(mirrorTurnLED);
     });
@@ -2012,29 +2081,34 @@
 
     // 1. KAWASAKI CANDY LIME GREEN TRELLIS FRAME (Signature H2 Feature!)
     const frameGroup = new THREE.Group();
+    const tubeGeo1 = new THREE.CylinderGeometry(0.018, 0.018, 0.78, 10);
+    const tubeGeo2 = new THREE.CylinderGeometry(0.018, 0.018, 0.65, 10);
+    const tubeGeo3 = new THREE.CylinderGeometry(0.018, 0.018, 0.72, 10);
+    const tubeGeo4 = new THREE.CylinderGeometry(0.018, 0.018, 0.55, 10);
+    const nodeSphereGeo = new THREE.SphereGeometry(0.026, 8, 8);
     [-0.22, 0.22].forEach(xOff => {
-        const tube1 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.78, 10), trellisMat);
+        const tube1 = new THREE.Mesh(tubeGeo1, trellisMat);
         tube1.position.set(xOff, 0.46, 0.38);
         tube1.rotation.x = -0.65;
         frameGroup.add(tube1);
 
-        const tube2 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.65, 10), trellisMat);
+        const tube2 = new THREE.Mesh(tubeGeo2, trellisMat);
         tube2.position.set(xOff, 0.32, 0.12);
         tube2.rotation.x = 0.55;
         frameGroup.add(tube2);
 
-        const tube3 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.72, 10), trellisMat);
+        const tube3 = new THREE.Mesh(tubeGeo3, trellisMat);
         tube3.position.set(xOff, 0.22, -0.15);
         tube3.rotation.x = -0.72;
         frameGroup.add(tube3);
 
-        const tube4 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.55, 10), trellisMat);
+        const tube4 = new THREE.Mesh(tubeGeo4, trellisMat);
         tube4.position.set(xOff, 0.06, 0.05);
         tube4.rotation.x = 0.32;
         frameGroup.add(tube4);
 
         [[0.46, 0.38], [0.32, 0.12], [0.22, -0.15], [0.06, 0.05]].forEach(([yP, zP]) => {
-            const nodeSphere = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), trellisMat);
+            const nodeSphere = new THREE.Mesh(nodeSphereGeo, trellisMat);
             nodeSphere.position.set(xOff, yP, zP);
             frameGroup.add(nodeSphere);
         });
@@ -2075,8 +2149,9 @@
 
     // 3. 4-INTO-1 HEAT-TREATED TITANIUM EXHAUST SYSTEM
     const exhaustGroup = new THREE.Group();
+    const headerGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.46, 12);
     [-0.12, -0.04, 0.04, 0.12].forEach(xPipe => {
-        const header = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.46, 12), titaniumMat);
+        const header = new THREE.Mesh(headerGeo, titaniumMat);
         header.position.set(xPipe, 0.08, 0.48);
         header.rotation.x = 0.45;
         exhaustGroup.add(header);
@@ -2105,8 +2180,9 @@
     silencerEndCap.rotation.y = -0.10;
     exhaustGroup.add(silencerEndCap);
 
+    const outletGeo = new THREE.CylinderGeometry(0.026, 0.026, 0.08, 12);
     [-0.025, 0.025].forEach(yTip => {
-        const outlet = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.08, 12), carbonMat);
+        const outlet = new THREE.Mesh(outletGeo, carbonMat);
         outlet.position.set(0.33, 0.30 + yTip, -1.20);
         outlet.rotation.x = 0.42;
         exhaustGroup.add(outlet);
@@ -2120,8 +2196,9 @@
     tankMain.rotation.x = -0.16;
     tankGroup.add(tankMain);
 
+    const kneeIndentGeo = new THREE.BoxGeometry(0.08, 0.28, 0.55);
     [-0.26, 0.26].forEach((xKnee, idx) => {
-        const kneeIndent = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.55), carbonMat);
+        const kneeIndent = new THREE.Mesh(kneeIndentGeo, carbonMat);
         kneeIndent.position.set(xKnee, 0.66, 0.12);
         kneeIndent.rotation.y = idx === 0 ? 0.12 : -0.12;
         tankGroup.add(kneeIndent);
@@ -2154,16 +2231,18 @@
     bodyGroup.add(tailCowl);
 
     // H2 Twin Aero Tunnels (Under tail spoilers)
+    const tunnelVentGeo = new THREE.BoxGeometry(0.065, 0.065, 0.55);
     [-0.10, 0.10].forEach(xTun => {
-        const tunnelVent = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.065, 0.55), carbonMat);
+        const tunnelVent = new THREE.Mesh(tunnelVentGeo, carbonMat);
         tunnelVent.position.set(xTun, 0.68, -0.82);
         tunnelVent.rotation.x = 0.24;
         bodyGroup.add(tunnelVent);
     });
 
     // Razor-Thin Glowing Twin Vertical Slash LED Taillights
+    const taillightGeo = new THREE.BoxGeometry(0.016, 0.14, 0.03);
     [-0.08, 0.08].forEach(xTail => {
-        const taillight = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.14, 0.03), taillightMat);
+        const taillight = new THREE.Mesh(taillightGeo, taillightMat);
         taillight.position.set(xTail, 0.78, -1.18);
         taillight.rotation.x = 0.24;
         bodyGroup.add(taillight);
@@ -2206,13 +2285,15 @@
     noseGroup.add(screen);
 
     // Menacing Slanted Dual LED Projector Headlights
+    const projectorGeo = new THREE.BoxGeometry(0.11, 0.038, 0.05);
+    const drlEyebrowGeo = new THREE.BoxGeometry(0.12, 0.012, 0.05);
     [-0.14, 0.14].forEach((xHead, idx) => {
-        const projector = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.038, 0.05), headlightMat);
+        const projector = new THREE.Mesh(projectorGeo, headlightMat);
         projector.position.set(xHead, 0.68, 1.24);
         projector.rotation.z = idx === 0 ? -0.22 : 0.22;
         noseGroup.add(projector);
 
-        const drlEyebrow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.012, 0.05), headlightMat);
+        const drlEyebrow = new THREE.Mesh(drlEyebrowGeo, headlightMat);
         drlEyebrow.position.set(xHead, 0.71, 1.23);
         drlEyebrow.rotation.z = idx === 0 ? -0.22 : 0.22;
         noseGroup.add(drlEyebrow);
@@ -2226,35 +2307,41 @@
     noseGroup.add(headlightBeam);
 
     // THE LEGENDARY NINJA H2 CARBON BIPLANE WINGLETS!
+    const upperWingGeo = new THREE.BoxGeometry(0.24, 0.024, 0.18);
+    const endplateGeo = new THREE.BoxGeometry(0.018, 0.14, 0.20);
+    const greenEdgeGeo = new THREE.BoxGeometry(0.020, 0.14, 0.015);
+    const lowerStrafeGeo = new THREE.BoxGeometry(0.20, 0.02, 0.14);
     [-0.34, 0.34].forEach((xWing, idx) => {
-        const upperWing = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.024, 0.18), carbonMat);
+        const upperWing = new THREE.Mesh(upperWingGeo, carbonMat);
         upperWing.position.set(xWing, 0.65, 1.05);
         upperWing.rotation.z = idx === 0 ? -0.15 : 0.15;
         upperWing.rotation.y = idx === 0 ? 0.18 : -0.18;
         noseGroup.add(upperWing);
 
-        const endplate = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.14, 0.20), carbonMat);
+        const endplate = new THREE.Mesh(endplateGeo, carbonMat);
         endplate.position.set(idx === 0 ? xWing - 0.12 : xWing + 0.12, 0.65, 1.05);
         noseGroup.add(endplate);
 
-        const greenEdge = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.14, 0.015), greenAccentMat);
+        const greenEdge = new THREE.Mesh(greenEdgeGeo, greenAccentMat);
         greenEdge.position.set(idx === 0 ? xWing - 0.12 : xWing + 0.12, 0.65, 1.15);
         noseGroup.add(greenEdge);
 
-        const lowerStrafe = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.02, 0.14), carbonMat);
+        const lowerStrafe = new THREE.Mesh(lowerStrafeGeo, carbonMat);
         lowerStrafe.position.set(idx === 0 ? xWing + 0.04 : xWing - 0.04, 0.44, 0.85);
         lowerStrafe.rotation.z = idx === 0 ? -0.20 : 0.20;
         noseGroup.add(lowerStrafe);
     });
 
     // Side Fairing Ducting with Kawasaki Green Accent Line
+    const sideFairingGeo = new THREE.BoxGeometry(0.06, 0.45, 0.65);
+    const greenStripeGeo = new THREE.BoxGeometry(0.062, 0.025, 0.60);
     [-0.26, 0.26].forEach((xFair, idx) => {
-        const sideFairing = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.65), bodyMat);
+        const sideFairing = new THREE.Mesh(sideFairingGeo, bodyMat);
         sideFairing.position.set(xFair, 0.38, 0.68);
         sideFairing.rotation.y = idx === 0 ? 0.15 : -0.15;
         noseGroup.add(sideFairing);
 
-        const greenStripe = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.025, 0.60), greenAccentMat);
+        const greenStripe = new THREE.Mesh(greenStripeGeo, greenAccentMat);
         greenStripe.position.set(xFair, 0.42, 0.68);
         greenStripe.rotation.y = idx === 0 ? 0.15 : -0.15;
         noseGroup.add(greenStripe);
@@ -2276,122 +2363,115 @@
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const shadowDrop = new THREE.Mesh(
+    shadowDrop = new THREE.Mesh(
         new THREE.PlaneGeometry(1.6, 4.2),
         new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.65 })
     );
     shadowDrop.rotateX(-Math.PI / 2);
     shadowDrop.position.y = -0.87;
     scene.add(shadowDrop);
+        } catch (err) {
+            console.warn('WebGL init fallback:', err);
+            renderer = null;
+        }
+    }
 
     // 4. GSAP ScrollTrigger Integration across 500vh
     let scrollProgress = 0;
     let targetProgress = 0;
     let mouseNormX = 0;
     let mouseNormY = 0;
+    let activeStage = 0;
 
     const container = document.getElementById('scrolly');
     const progressBar = document.getElementById('hud-bottom-progress');
 
-    const pane1 = document.getElementById('pane-1');
-    const pane2 = document.getElementById('pane-2');
-    const pane3 = document.getElementById('pane-3');
-    const pane4 = document.getElementById('pane-4');
+    const panes = [
+        document.getElementById('pane-1'),
+        document.getElementById('pane-2'),
+        document.getElementById('pane-3'),
+        document.getElementById('pane-4')
+    ];
 
-    window.scrollyST = ScrollTrigger.create({
-        trigger: container,
-        start: 'top top',
-        end: '+=450%',
-        pin: true,
-        scrub: 0.5,
-        onUpdate: (self) => {
-            targetProgress = self.progress;
+    function setStoryStage(stageIndex) {
+        if (stageIndex === activeStage) return;
+        activeStage = stageIndex;
+        panes.forEach((pane, idx) => {
+            if (!pane) return;
+            pane.classList.toggle('active', idx === stageIndex);
+        });
+    }
 
-            if (progressBar) {
-                progressBar.style.width = (targetProgress * 100) + '%';
+    if (hasGSAP && container) {
+        window.scrollyST = ScrollTrigger.create({
+            trigger: container,
+            start: 'top top',
+            end: '+=450%',
+            pin: true,
+            scrub: 0.5,
+            onUpdate: (self) => {
+                targetProgress = self.progress;
+                if (targetProgress < 0.20) {
+                    setStoryStage(0);
+                } else if (targetProgress < 0.50) {
+                    setStoryStage(1);
+                } else if (targetProgress < 0.80) {
+                    setStoryStage(2);
+                } else {
+                    setStoryStage(3);
+                }
             }
-
-            // 4 Storyboard Overlays Sync
-            if (targetProgress < 0.20) {
-                pane1.classList.add('active');
-                pane2.classList.remove('active');
-                pane3.classList.remove('active');
-                pane4.classList.remove('active');
-            } else if (targetProgress >= 0.20 && targetProgress < 0.50) {
-                pane1.classList.remove('active');
-                pane2.classList.add('active');
-                pane3.classList.remove('active');
-                pane4.classList.remove('active');
-            } else if (targetProgress >= 0.50 && targetProgress < 0.80) {
-                pane1.classList.remove('active');
-                pane2.classList.remove('active');
-                pane3.classList.add('active');
-                pane4.classList.remove('active');
-            } else {
-                pane1.classList.remove('active');
-                pane2.classList.remove('active');
-                pane3.classList.remove('active');
-                pane4.classList.add('active');
-            }
-        }
-    });
+        });
+    }
 
     window.addEventListener('mousemove', (e) => {
-        mouseNormX = (e.clientX / window.innerWidth - 0.5) * 2;
-        mouseNormY = (e.clientY / window.innerHeight - 0.5) * 2;
-    });
+        mouseNormX = (e.clientX * invViewportWidth - 0.5) * 2;
+        mouseNormY = (e.clientY * invViewportHeight - 0.5) * 2;
+    }, { passive: true });
 
     window.addEventListener('touchmove', (e) => {
         if (e.touches.length > 0) {
-            mouseNormX = (e.touches[0].clientX / window.innerWidth - 0.5) * 2;
-            mouseNormY = (e.touches[0].clientY / window.innerHeight - 0.5) * 2;
+            mouseNormX = (e.touches[0].clientX * invViewportWidth - 0.5) * 2;
+            mouseNormY = (e.touches[0].clientY * invViewportHeight - 0.5) * 2;
         }
     }, { passive: true });
 
-    // 5. 3D Render Loop with Dynamic Camera & Lighting
-    const clock = new THREE.Clock();
+    // 5. 3D Render Loop (pauses automatically when #scrolly is offscreen or tab hidden)
     window.mandorMusicPlaying = false;
+    let isScrollyInView = true;
+    let isPageVisible = !document.hidden;
+    let renderRafId = null;
 
-    function animate() {
-        requestAnimationFrame(animate);
+    function renderFrame() {
+        if (!renderer || !scene || !camera || !bikeGroup) return;
 
-        const delta = clock.getDelta();
         scrollProgress += (targetProgress - scrollProgress) * 0.08;
-
-        const isMobile = window.innerWidth < 768;
 
         let targetRotY = 0;
         let targetPosX = 0;
         let targetPosZ = 0;
         let targetCamY = 0.55;
-        let targetCamDist = isMobile ? 6.4 : 5.2;
+        const targetCamDist = isMobile ? 6.4 : 5.2;
 
         if (scrollProgress < 0.20) {
-            // Stage 1: Front View (Directly facing user)
             const p = scrollProgress / 0.20;
             targetRotY = p * 0.15;
-            targetPosX = 0;
-            targetPosZ = 0;
             targetCamY = 0.55 - p * 0.1;
         } else if (scrollProgress < 0.50) {
-            // Stage 2: 3/4 Front to Side Profile (Bike glides right, specs text on left)
             const p = (scrollProgress - 0.20) / 0.30;
             targetRotY = 0.15 + p * 0.85;
             targetPosX = isMobile ? 0 : p * 1.35;
             targetPosZ = p * 0.2;
             targetCamY = 0.45 + p * 0.15;
         } else if (scrollProgress < 0.80) {
-            // Stage 3: Rear View (Bike rotates to showcase tail, exhaust, and wide tire)
             const p = (scrollProgress - 0.50) / 0.30;
             targetRotY = 1.0 + p * 1.6;
             targetPosX = isMobile ? 0 : 1.35 - p * 1.35;
             targetPosZ = 0.2 - p * 0.3;
             targetCamY = 0.6 + p * 0.1;
         } else {
-            // Stage 4: Hero Stance & Pull Back
             const p = (scrollProgress - 0.80) / 0.20;
             targetRotY = 2.6 + p * 0.55;
-            targetPosX = 0;
             targetPosZ = -0.1 - p * 0.4;
             targetCamY = 0.7;
         }
@@ -2411,10 +2491,8 @@
         camera.position.y += (targetCamY - mouseParallaxY * 0.2 - camera.position.y) * 0.08;
         camera.position.z += (targetCamDist - camera.position.z) * 0.08;
 
-        // Wheel spin when scrolling
         const scrollDeltaSpeed = Math.abs(targetProgress - scrollProgress) * 18;
-        const isMusic = window.mandorMusicPlaying === true;
-        const idleSpin = isMusic ? 0.06 : 0.015;
+        const idleSpin = window.mandorMusicPlaying === true ? 0.06 : 0.015;
         frontWheelRotator.rotation.x += idleSpin + scrollDeltaSpeed;
         rearWheelRotator.rotation.x += idleSpin + scrollDeltaSpeed;
 
@@ -2424,76 +2502,185 @@
         renderer.render(scene, camera);
     }
 
-    window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    });
+    function animate() {
+        if (!isScrollyInView || !isPageVisible || !renderer) {
+            renderRafId = null;
+            return;
+        }
+        renderFrame();
+        renderRafId = requestAnimationFrame(animate);
+    }
 
-    animate();
-
-    // 6. Global Page Scroll Monitor for Reading Progress
-    window.addEventListener('scroll', () => {
-        const pBar = document.getElementById('hud-bottom-progress');
-        if (pBar && ScrollTrigger.isTouch !== 1) {
-            const totalDocHeight = document.documentElement.scrollHeight - window.innerHeight;
-            if (totalDocHeight > 0) {
-                const overallProgress = (window.scrollY / totalDocHeight) * 100;
-                pBar.style.width = Math.min(100, Math.max(0, overallProgress)) + '%';
+    function syncRenderLoop() {
+        if (!renderer) return;
+        if (isScrollyInView && isPageVisible) {
+            if (renderRafId === null) {
+                renderRafId = requestAnimationFrame(animate);
             }
+        } else if (renderRafId !== null) {
+            cancelAnimationFrame(renderRafId);
+            renderRafId = null;
         }
+    }
+
+    if (renderer) {
+        renderFrame();
+        syncRenderLoop();
+    }
+
+    clearTimeout(preloaderFallback);
+    dismissPreloader();
+
+    if (container && 'IntersectionObserver' in window) {
+        const scrollyObserver = new IntersectionObserver((entries) => {
+            isScrollyInView = entries[0].isIntersecting;
+            syncRenderLoop();
+        }, { rootMargin: '150px 0px', threshold: 0 });
+        scrollyObserver.observe(container);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        isPageVisible = !document.hidden;
+        syncRenderLoop();
     });
 
-    // 7. Swiper 3D Coverflow (The Garage & Moments)
-    const swiper = new Swiper('.swiper-3d-container', {
-        effect: 'coverflow',
-        grabCursor: true,
-        centeredSlides: true,
-        slidesPerView: 'auto',
-        loop: true,
-        speed: 650,
-        coverflowEffect: {
-            rotate: 22,
-            stretch: 0,
-            depth: 150,
-            modifier: 1,
-            slideShadows: true,
-        },
-        pagination: {
-            el: '.swiper-pagination',
-            clickable: true,
-        },
-        navigation: {
-            nextEl: '#gallery-next',
-            prevEl: '#gallery-prev',
-        },
-        keyboard: {
-            enabled: true,
-        },
-        autoplay: {
-            delay: 4500,
-            disableOnInteraction: false,
-            pauseOnMouseEnter: true,
-        }
-    });
+    // 6. Cached Section Metrics, GPU Progress Bar & Zero-Reflow ScrollSpy
+    const garageEl = document.getElementById('garage');
+    const crewEl = document.getElementById('crew');
+    const prospectEl = document.getElementById('prospect');
 
-    // 8. Lightbox Modal
+    const sectionMetrics = {
+        pinEnd: viewportHeight * 4.5,
+        garageTop: viewportHeight * 5.5,
+        crewTop: viewportHeight * 6.5,
+        prospectTop: viewportHeight * 7.5,
+        maxScroll: Math.max(1, document.documentElement.scrollHeight - viewportHeight)
+    };
+
+    function updateSectionMetrics() {
+        const scrollY = window.scrollY;
+        sectionMetrics.pinEnd = window.scrollyST ? window.scrollyST.end : (viewportHeight * 4.5);
+        sectionMetrics.garageTop = garageEl ? Math.round(garageEl.getBoundingClientRect().top + scrollY) : (sectionMetrics.pinEnd + viewportHeight);
+        sectionMetrics.crewTop = crewEl ? Math.round(crewEl.getBoundingClientRect().top + scrollY) : (sectionMetrics.garageTop + 900);
+        sectionMetrics.prospectTop = prospectEl ? Math.round(prospectEl.getBoundingClientRect().top + scrollY) : (sectionMetrics.crewTop + 700);
+        sectionMetrics.maxScroll = Math.max(1, document.documentElement.scrollHeight - viewportHeight);
+    }
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        viewportWidth = window.innerWidth;
+        viewportHeight = window.innerHeight;
+        isMobile = viewportWidth < 768;
+        invViewportWidth = 1 / Math.max(1, viewportWidth);
+        invViewportHeight = 1 / Math.max(1, viewportHeight);
+
+        if (renderer && camera) {
+            camera.aspect = viewportWidth / viewportHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(viewportWidth, viewportHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+            renderFrame();
+        }
+
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            if (hasGSAP) ScrollTrigger.refresh();
+            updateSectionMetrics();
+        }, 120);
+    }, { passive: true });
+
+    if (hasGSAP) {
+        ScrollTrigger.addEventListener('refresh', updateSectionMetrics);
+    }
+    window.addEventListener('load', updateSectionMetrics);
+    updateSectionMetrics();
+
+    // 7. Swiper 3D Coverflow (The Garage & Moments + Autoplay paused offscreen)
+    let swiper = null;
+    let isGarageInView = false;
+    let isLightboxOpen = false;
+
+    if (typeof Swiper !== 'undefined') {
+        swiper = new Swiper('.swiper-3d-container', {
+            effect: 'coverflow',
+            grabCursor: true,
+            centeredSlides: true,
+            slidesPerView: 'auto',
+            loop: true,
+            speed: 650,
+            coverflowEffect: {
+                rotate: 22,
+                stretch: 0,
+                depth: 150,
+                modifier: 1,
+                slideShadows: true,
+            },
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+            },
+            navigation: {
+                nextEl: '#gallery-next',
+                prevEl: '#gallery-prev',
+            },
+            keyboard: {
+                enabled: true,
+            },
+            autoplay: {
+                delay: 4500,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+            }
+        });
+        swiper.autoplay.stop();
+
+        if (garageEl && 'IntersectionObserver' in window) {
+            const garageObserver = new IntersectionObserver((entries) => {
+                isGarageInView = entries[0].isIntersecting;
+                if (isGarageInView && !isLightboxOpen) {
+                    swiper.autoplay.start();
+                } else {
+                    swiper.autoplay.stop();
+                }
+            }, { threshold: 0.1 });
+            garageObserver.observe(garageEl);
+        }
+    }
+
+    // 8. Lightbox Modal (with Escape key support)
+    const lightboxOverlay = document.getElementById('lightboxOverlay');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxBadge = document.getElementById('lightboxBadge');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxDesc = document.getElementById('lightboxDesc');
+
     window.openLightbox = function (imgSrc, badge, title, desc) {
-        document.getElementById('lightboxImg').src = imgSrc;
-        document.getElementById('lightboxBadge').textContent = badge;
-        document.getElementById('lightboxTitle').textContent = title;
-        document.getElementById('lightboxDesc').textContent = desc;
-        document.getElementById('lightboxOverlay').classList.add('active');
+        if (lightboxImg) {
+            lightboxImg.src = imgSrc;
+            lightboxImg.alt = title || 'Preview';
+        }
+        if (lightboxBadge) lightboxBadge.textContent = badge;
+        if (lightboxTitle) lightboxTitle.textContent = title;
+        if (lightboxDesc) lightboxDesc.textContent = desc;
+        if (lightboxOverlay) lightboxOverlay.classList.add('active');
+        isLightboxOpen = true;
+        if (swiper && swiper.autoplay) swiper.autoplay.stop();
     };
 
     window.closeLightbox = function () {
-        document.getElementById('lightboxOverlay').classList.remove('active');
+        if (lightboxOverlay) lightboxOverlay.classList.remove('active');
+        isLightboxOpen = false;
+        if (swiper && swiper.autoplay && isGarageInView) swiper.autoplay.start();
     };
 
-    // 9. Audio Ambient Toggle (BRODYAGA.mp3)
-    const audio = new Audio('BRODYAGA.mp3');
-    audio.loop = true;
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isLightboxOpen) {
+            window.closeLightbox();
+        }
+    });
+
+    // 9. Audio Ambient Toggle (Lazy-loaded on first user click — zero initial bandwidth)
+    let audio = null;
     let isPlaying = false;
 
     const audioToggleBtn = document.getElementById('audioToggleBtn');
@@ -2501,19 +2688,24 @@
 
     if (audioToggleBtn) {
         audioToggleBtn.addEventListener('click', () => {
+            if (!audio) {
+                audio = new Audio('BRODYAGA.mp3');
+                audio.preload = 'auto';
+                audio.loop = true;
+            }
             if (!isPlaying) {
                 audio.play().then(() => {
                     isPlaying = true;
                     window.mandorMusicPlaying = true;
                     audioToggleBtn.classList.add('playing');
-                    audioIcon.className = 'bi bi-volume-up-fill';
+                    if (audioIcon) audioIcon.className = 'bi bi-volume-up-fill';
                 }).catch(err => console.log('Autoplay restriction:', err));
             } else {
                 audio.pause();
                 isPlaying = false;
                 window.mandorMusicPlaying = false;
                 audioToggleBtn.classList.remove('playing');
-                audioIcon.className = 'bi bi-volume-mute';
+                if (audioIcon) audioIcon.className = 'bi bi-volume-mute';
             }
         });
     }
@@ -2524,59 +2716,41 @@
     const navLinks = document.querySelectorAll('.hud-nav-link');
     const brandLink = document.querySelector('.hud-brand');
     const joinPackBtns = document.querySelectorAll('.btn-join-pack');
+    let currentActiveNav = null;
 
     function setActiveNav(hash) {
+        if (hash === currentActiveNav) return;
+        currentActiveNav = hash;
+
         navLinks.forEach(link => {
-            if (link.getAttribute('href') === hash) {
-                link.classList.add('active');
-            } else {
-                link.classList.remove('active');
-            }
+            link.classList.toggle('active', link.getAttribute('href') === hash);
         });
         joinPackBtns.forEach(btn => {
-            if (btn.getAttribute('href') === hash) {
-                btn.classList.add('active');
-            } else {
-                btn.classList.remove('active');
-            }
+            btn.classList.toggle('active', btn.getAttribute('href') === hash);
         });
     }
 
     function getTargetScrollPosition(targetHash) {
-        const scrollyEl = document.getElementById('scrolly');
-        // Pin distance is 4.5 * 100vh = 450%
-        const pinEnd = window.scrollyST ? window.scrollyST.end : (window.innerHeight * 4.5);
-
-        const garageEl = document.getElementById('garage');
-        const crewEl = document.getElementById('crew');
-
-        const garageH = garageEl ? garageEl.offsetHeight : 1000;
-        const crewH = crewEl ? crewEl.offsetHeight : 800;
-
         if (targetHash === '#scrolly' || targetHash === '#creed') {
             return 0;
         } else if (targetHash === '#journeys') {
-            // Stage 3 of scrollytelling (10+ Rute Ikonik Bandung)
-            return pinEnd * 0.65;
+            return Math.round(sectionMetrics.pinEnd * 0.65);
         } else if (targetHash === '#garage') {
-            // Right after 3D scrollytelling unpins
-            return pinEnd + 40;
+            return sectionMetrics.garageTop;
         } else if (targetHash === '#crew') {
-            // The Crew divisions section
-            return pinEnd + garageH + 40;
+            return sectionMetrics.crewTop;
         } else if (targetHash === '#prospect') {
-            // Become A Prospect section
-            return pinEnd + garageH + crewH + 40;
+            return sectionMetrics.prospectTop;
         }
         return 0;
     }
 
     function navigateToSection(targetHash) {
+        updateSectionMetrics();
         const targetY = getTargetScrollPosition(targetHash);
         setActiveNav(targetHash);
 
-        // Resume lenis if stopped, and scroll with force: true
-        if (typeof lenis !== 'undefined' && lenis) {
+        if (lenis) {
             if (lenis.isStopped) lenis.start();
             lenis.scrollTo(targetY, { duration: 1.2, force: true });
         } else {
@@ -2584,12 +2758,10 @@
         }
     }
 
-    // Attach click listeners to all navbar links
     navLinks.forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
-            const href = link.getAttribute('href');
-            navigateToSection(href);
+            navigateToSection(link.getAttribute('href'));
         });
     });
 
@@ -2610,7 +2782,6 @@
         });
     });
 
-    // Also attach to all hero CTA buttons
     document.querySelectorAll('.story-pane a[href^="#"]').forEach(btn => {
         btn.addEventListener('click', (e) => {
             const href = btn.getAttribute('href');
@@ -2621,38 +2792,36 @@
         });
     });
 
-    // Precise Mathematical ScrollSpy: Lights up the corresponding nav link cleanly
-    window.addEventListener('scroll', () => {
-        const scrollY = window.scrollY;
-        const pinEnd = window.scrollyST ? window.scrollyST.end : (window.innerHeight * 4.5);
+    function onScrollUpdate(scrollY) {
+        if (progressBar) {
+            const ratio = Math.min(1, Math.max(0, scrollY / sectionMetrics.maxScroll));
+            progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+        }
 
-        const garageEl = document.getElementById('garage');
-        const crewEl = document.getElementById('crew');
-
-        const garageH = garageEl ? garageEl.offsetHeight : 1000;
-        const crewH = crewEl ? crewEl.offsetHeight : 800;
-
-        const garageStart = pinEnd;
-        const crewStart = pinEnd + garageH;
-        const prospectStart = pinEnd + garageH + crewH;
-
-        if (scrollY >= prospectStart - 180) {
+        if (scrollY >= sectionMetrics.prospectTop - 180) {
             setActiveNav('#prospect');
-        } else if (scrollY >= crewStart - 180) {
+        } else if (scrollY >= sectionMetrics.crewTop - 180) {
             setActiveNav('#crew');
-        } else if (scrollY >= garageStart - 180) {
+        } else if (scrollY >= sectionMetrics.garageTop - 180) {
             setActiveNav('#garage');
-        } else if (scrollY >= pinEnd * 0.45 && scrollY < pinEnd - 50) {
+        } else if (scrollY >= sectionMetrics.pinEnd * 0.45 && scrollY < sectionMetrics.pinEnd) {
             setActiveNav('#journeys');
         } else {
             setActiveNav('#creed');
         }
-    }, { passive: true });
+    }
 
-    // Initial state: Set The Creed active
+    if (lenis) {
+        lenis.on('scroll', ({ scroll }) => onScrollUpdate(scroll));
+    } else {
+        window.addEventListener('scroll', () => onScrollUpdate(window.scrollY), { passive: true });
+    }
+
+    // Initial state
     setActiveNav('#creed');
+    onScrollUpdate(window.scrollY);
 
-})();
+});
 
     </script>
 </body>
